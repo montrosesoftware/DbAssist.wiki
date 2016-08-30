@@ -55,4 +55,15 @@ It returns the list of entities which meet the conditions specified in `Conditio
 
 ### `findAttribute`
 
+The method prepares the SQL query to read a specific attribute of the entity, applies fetch callbacks, conditions and sets specified order on the generated query. Then it runs the query and returns the list of the values read from the corresponding column in the DB.
+It returns a list of entities meeting the conditions from the DB.
+
+#### Parameters:
+
+* `attributeName` - the name of the entity attribute to read from the database
+* `selectDistinct` - specify whether duplicate query results will be eliminated
+* `conditionsBuilder` - class containing conditions to apply on the query
+* `fetchesBuilder` - class containing fetch callbacks to apply on the query
+* `orderBy` - list of lambdas specifying order of the returned list
+
 ### `findAttributes`

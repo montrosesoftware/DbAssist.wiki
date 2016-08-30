@@ -67,3 +67,11 @@ It returns a list of entities meeting the conditions from the DB.
 * `orderBy` - list of lambdas specifying order of the returned list
 
 ### `findAttributes`
+The method prepares the SQL query to read a few specific attributes of the entity, applies fetch callbacks, conditions and sets the specified order on the generated query. Then it runs the query and returns the list of tuples (one tuple per found entity in the DB) containing the values read from the specified columns in the DB.
+
+* `selectionList` - specifies which entity attributes to read or which aggregate methods to use
+* `conditionsBuilder` - class containing conditions to apply on the query
+* `fetchesBuilder` - class containing fetch callbacks to apply on the query
+* `orderBy` - list of lambdas specifying order of the returned list
+* `groupBy` - list of lambdas specifying grouping
+

@@ -57,8 +57,8 @@ It returns the list of entities which meet the conditions specified in `Conditio
 ```java
 //prepare and apply conditions
 ConditionsBuilder cb = new ConditionsBuilder();
-HierarchyCondition c1= cb.greaterThan("id", 3);
-HierarchyCondition c2= cb.lessThan("id", 10);
+HierarchyCondition c1 = cb.greaterThan("id", 3);
+HierarchyCondition c2 = cb.lessThan("id", 10);
 cb.apply(and(c1, c2));
 
 //specify the order of the result list

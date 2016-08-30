@@ -1,6 +1,6 @@
 ## Concept
 
-The generic AbstractRepository class provides implementation of methods used to get whole entity, single attributes or group of attributes. It allows us to add conditions and fetch callbacks on the query. 
+The generic AbstractRepository class provides implementation of methods used to get whole entity, single attributes or a group of attributes. It allows us to add multiple conditions and fetch callbacks on the query. 
 
 Let's see the setup with the example of the entity class `User.java`
 ```java
@@ -53,12 +53,30 @@ The method takes three arguments:
 
 It returns the list of entities which meet the conditions specified in `ConditionsBuilder` (look on Building conditions page) with the order specified by the third argument (look on Grouping and specifying order page). Also, it fetches the specified data using JOIN, so that we read the data (including joined entities) using one SQL query. We specify what data to fetch by using `FetchesBuilder`. The example is provided in the unit test project, DbAssist-jpa-tester.
 
+#### Example
+```java
+//prepare and apply conditions
+ConditionsBuilder cb = new ConditionsBuilder();
+HierarchyCondition c1= cb.greaterThan("id", 3);
+HierarchyCondition c2= cb.lessThan("id", 10);
+cb.apply(and(c1, c2));
+
+//specify the order of the result list
+AbstractRepository.OrderBy<User> userOrderBy = (builder, root) -> Arrays.asList(
+        builder.asc(root.get("name")),
+        builder.desc(root.get("createdAt"))
+);
+
+//read data from DB
+List<User> results = uRepo.find(cb, null, userOrderBy);
+```
+
 ### `findAttribute`
 
 The method prepares the SQL query to read a specific attribute of the entity, applies fetch callbacks, conditions and sets specified order on the generated query. Then it runs the query and returns the list of the values read from the corresponding column in the DB.
 It returns a list of entities meeting the conditions from the DB.
 
-#### Parameters:
+#### Parameters
 
 * `attributeName` - the name of the entity attribute to read from the database
 * `selectDistinct` - specify whether duplicate query results will be eliminated
@@ -66,8 +84,22 @@ It returns a list of entities meeting the conditions from the DB.
 * `fetchesBuilder` - class containing fetch callbacks to apply on the query
 * `orderBy` - list of lambdas specifying order of the returned list
 
+#### Example
+
+```java
+//prepare and apply conditions
+ConditionsBuilder cb = new ConditionsBuilder();
+HierarchyCondition hc = cb.equal("createdAt", date);
+cb.apply(hc);
+
+//read only names of the entity
+List<String> names = uRepo.findAttribute("name", cb);
+```
+
 ### `findAttributes`
 The method prepares the SQL query to read a few specific attributes of the entity, applies fetch callbacks, conditions and sets the specified order on the generated query. Then it runs the query and returns the list of tuples (one tuple per found entity in the DB) containing the values read from the specified columns in the DB.
+
+#### Parameters
 
 * `selectionList` - specifies which entity attributes to read or which aggregate methods to use
 * `conditionsBuilder` - class containing conditions to apply on the query
@@ -75,3 +107,27 @@ The method prepares the SQL query to read a few specific attributes of the entit
 * `orderBy` - list of lambdas specifying order of the returned list
 * `groupBy` - list of lambdas specifying grouping
 
+#### Example
+```java
+//prepare attributes to select
+SelectionList<User> selectionList = (criteriaBuilder, root) -> new ArrayList<>(Arrays.asList(
+        root.get("id"),
+        root.get("name")
+        ));
+
+//prepare and apply conditions
+ConditionsBuilder cb = new ConditionsBuilder();
+HierarchyCondition hc = cb.inRangeCondition("id", 1, 2);
+cb.apply(hc);
+
+//get data from the DB
+List<Tuple> tuples = uRepo.findAttributes(selectionList, cb);
+
+//seperate data from tuples
+List<Integer> ids = new ArrayList<>();
+List<String> names = new ArrayList<>();
+tuples.forEach((tuple -> {
+    ids.add((Integer) tuple.get(0));
+    names.add((String) tuple.get(1));
+}));
+```

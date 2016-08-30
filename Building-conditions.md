@@ -73,7 +73,7 @@ List<User> users = uRepo.find(cb);
 
 Result:
 ```sql
-WHERE (c1 AND c2) OR c3 OR (c4 AND c5)
+... WHERE (c1 AND c2) OR c3 OR (c4 AND c5)
 ```
 
 ### Building complex conditions on JOIN query

@@ -1,22 +1,24 @@
-## Usage of DbAssist-jpa classes
-
-### TODO rest
-
 ### Building complex conditions on query
 
 To add a single condition you have to create a new ConditionsBuilder instance, and use it to apply the a HierarchyCondition returned by one of the following methods (similar to ones in JPA’s CriteriaBuilder):
 
-* equal
-* greaterThan
-* greaterThanOrEqualTo
-* lessThan
-* lessThanOrEqualTo
-* in
-* notIn
-* like
-* notLike
-* isNull
-* isNotNull
+* `equal`
+* `greaterThan`
+* `greaterThanOrEqualTo`
+* `lessThan`
+* `lessThanOrEqualTo`
+* `in`
+* `notIn`
+* `like`
+* `notLike`
+* `isNull`
+* `isNotNull`
+
+There are also additional helper methods used to create more complex conditions:
+* `and`
+* `or`
+* `inRangeCondition`
+* `inRangeExclusiveCondition`
 
 For example, to get a list of users on condition that the value of its field id is less than 15, you can use the following lines:
 

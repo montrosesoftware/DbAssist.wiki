@@ -29,3 +29,16 @@ To install a fix, just add the following dependency into your .pom file:
 
 Similarly as in the case of JPA fix, if we want to unit test it, we can open and run the tests inside DbAssist-hbm-tester project (previously having installed DbAssist-commons)
 
+## Configuring the database for unit tests
+
+The unit tests in DbAssist use the external DB to test its functionality. Therefore it is needed that you install for example Microsoft SQL Server before running them. 
+
+### Settings
+You need to set up the connection settings and credentials used to connect to your DB in following places:
+* `\DbAssist-commons\src\main\resources\liquibase.properties` (for creating schemas and tables)
+* `\DbAssist-hbm-tester\src\main\resources\hibernate.cfg.xml` (for HBM test cases)
+* `\DbAssist-jpa-testcases\src\test\resources\config\application.properties` (for Spring settings in JPA testers)
+
+### Using liquibase plugin to set up DB
+In order to create all the necessary schemas and tables run the command `mvn install` in the project DbAssist-commons.
+

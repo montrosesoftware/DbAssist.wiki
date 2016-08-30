@@ -2,7 +2,7 @@
 
 The generic AbstractRepository class provides implementation of methods used to get whole entity, single attributes or group of attributes. It allows us to add conditions and fetch callbacks on the query. 
 
-We can present the setup with the example of the entity class `User.java`
+Let's see the setup with the example of the entity class `User.java`
 ```java
 @Entity
 @Table(name = "users", schema = "jpa")

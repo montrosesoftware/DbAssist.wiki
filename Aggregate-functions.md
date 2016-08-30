@@ -2,15 +2,15 @@
 
 DbAssist supports the aggregate SQL functions by implementing the following methods inside `AbstractRepository`.
 
-* count()
-* avg()
-* sum()
-* sumAsLong()
-* sumAsDouble()
-* min()
-* max()
-* least()
-* greatest()
+* `count`
+* `avg`
+* `sum`
+* `sumAsLong`
+* `sumAsDouble`
+* `min`
+* `max`
+* `least`
+* `greatest`
 
 The rest of the article shows how to use the selected methods. A few examples show also how to add conditions on the query.
 

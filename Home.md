@@ -1,1 +1,5 @@
-Welcome to the DbAssist wiki!
+## Introduction
+
+The project DbAssist is a clean and simple way to solve the well-known issue with JVM adding improper time shift to dates, when saving to or reading from a database. This bug occurs when a local machine and a SQL server have different time zone set up. The solution differs depending on whether we use JPA Annotations or Hibernate Mapping files (.hbm) to define entities and their relations in the database.
+
+The provided unit testing should be treated also as an example of how to use the classes provided with DbAssist library. In order to run the unit tests you need to set up a database, so that the liquibase plugin used in DbAssist-commons project can create necessary schemas and tables. More details about how to install the project properly are available on Installation page.

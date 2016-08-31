@@ -66,11 +66,13 @@ GROUP BY users.category
 Similarly as before, we specify order by passing a list of lambdas.
 
 ```java
-AbstractRepository.OrderBy<User> userOrderBy = (builder, root) -> Arrays.asList(
-        builder.asc(root.get("name")),
-        builder.desc(root.get("createdAt"))
-);
-List<User> results = uRepo.find(new ConditionsBuilder(), null, userOrderBy);
+ConditionsBuilder cb = new ConditionsBuilder();
+OrderBy orderBy = new OrderBy();
+orderBy
+        .asc(cb, "name")
+        .desc(cb, "createdAt");
+
+List<User> results = uRepo.find(cb, orderBy);
 ```
 Result:
 ```sql

@@ -70,7 +70,12 @@ AbstractRepository.OrderBy<User> userOrderBy = (builder, root) -> Arrays.asList(
 //read data from DB
 List<User> results = uRepo.find(cb, userOrderBy);
 ```
-
+#### Result
+```sql
+SELECT * FROM users 
+WHERE users.id > 3 AND users.id < 10 
+ORDER BY users.name ASC, users.created_at DESC
+```
 ### `findAttribute`
 
 The method prepares the SQL query to read a specific attribute of the entity, applies fetch callbacks, conditions and sets specified order on the generated query. Then it runs the query and returns the list of the values read from the corresponding column in the DB.
@@ -96,6 +101,12 @@ cb.apply(hc);
 List<String> names = uRepo.findAttribute("name", cb);
 ```
 
+#### Result
+```java
+SELECT users.name FROM users
+WHERE users.created_at = ?
+```
+
 ### `findAttributes`
 The method prepares the SQL query to read a few specific attributes of the entity, applies fetch callbacks, conditions and sets the specified order on the generated query. Then it runs the query and returns the list of tuples (one tuple per found entity in the DB) containing the values read from the specified columns in the DB.
 
@@ -117,7 +128,7 @@ SelectionList<User> selectionList = (criteriaBuilder, root) -> new ArrayList<>(A
 
 //prepare and apply conditions
 ConditionsBuilder cb = new ConditionsBuilder();
-HierarchyCondition hc = cb.inRangeCondition("id", 1, 2);
+HierarchyCondition hc = cb.inRangeCondition("id", 1, 5);
 cb.apply(hc);
 
 //get data from the DB
@@ -130,4 +141,10 @@ tuples.forEach((tuple -> {
     ids.add((Integer) tuple.get(0));
     names.add((String) tuple.get(1));
 }));
+```
+
+#### Result
+```sql
+SELECT users.id, users.name FROM users
+WHERE users.id >= 1 AND users.id <= 5
 ```

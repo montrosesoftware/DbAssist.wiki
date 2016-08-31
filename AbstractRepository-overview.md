@@ -68,7 +68,7 @@ AbstractRepository.OrderBy<User> userOrderBy = (builder, root) -> Arrays.asList(
 );
 
 //read data from DB
-List<User> results = uRepo.find(cb, null, userOrderBy);
+List<User> results = uRepo.find(cb, userOrderBy);
 ```
 
 ### `findAttribute`

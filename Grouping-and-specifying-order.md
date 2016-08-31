@@ -63,20 +63,30 @@ GROUP BY users.category
 
 ### Order By
 
-Similarly as before, we specify order by passing a list of lambdas.
-
+We specify the sorting keywords by using `OrderBy` class, which allows us to specify the sorting order by attributes from multiple entities. In order to add the ascending or descending order, we use either `asc` or `desc` methods. These methods accept the ConditionsBuilder (corresponding to the entity, from which the attribute comes from) and a String - name of the attribute from this entity.
+The sequence of using the methods matters.
 ```java
-ConditionsBuilder cb = new ConditionsBuilder();
+//joins
+ConditionsBuilder rootBuilder = new ConditionsBuilder();
+ConditionsBuilder builderCerts = rootBuilder.join("certificates", JoinType.LEFT);
+
+//sorting
 OrderBy orderBy = new OrderBy();
 orderBy
-        .asc(cb, "name")
-        .desc(cb, "createdAt");
+        .asc(rootBuilder, "name")
+        .desc(rootBuilder, "id")
+        .asc(builderCerts, "id")
+        .desc(rootBuilder, "createdAt");
 
-List<User> results = uRepo.find(cb, orderBy);
+List<User> results = uRepo.find(rootBuilder, orderBy);
 ```
 Result:
 ```sql
 SELECT * FROM users
-ORDER BY users.name ASC, users.created_at DESC
+ORDER BY 
+users.name ASC, 
+users.id DESC, 
+certificates.id ASC, 
+users.createdAt DESC
 ```
 

@@ -62,10 +62,10 @@ HierarchyCondition c2 = cb.lessThan("id", 10);
 cb.apply(and(c1, c2));
 
 //specify the order of the result list
-AbstractRepository.OrderBy<User> userOrderBy = (builder, root) -> Arrays.asList(
-        builder.asc(root.get("name")),
-        builder.desc(root.get("createdAt"))
-);
+OrderBy orderBy = new OrderBy();
+orderBy
+        .asc(cb, "name")
+        .desc(cb, "createdAt");
 
 //read data from DB
 List<User> results = uRepo.find(cb, userOrderBy);

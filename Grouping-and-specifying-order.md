@@ -64,7 +64,8 @@ GROUP BY users.category
 ### Order By
 
 We specify the sorting keywords by using `OrderBy` class, which allows us to specify the sorting order by attributes from multiple entities. In order to add the ascending or descending order, we use either `asc` or `desc` methods. These methods accept the ConditionsBuilder (corresponding to the entity, from which the attribute comes from) and a String - name of the attribute from this entity.
-The sequence of using the methods matters.
+
+The sequence of calling the methods matters; the keywords appear in the generated SQL query in the same order.
 ```java
 //joins
 ConditionsBuilder rootBuilder = new ConditionsBuilder();

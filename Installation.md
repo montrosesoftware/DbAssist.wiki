@@ -36,18 +36,54 @@ The list of supported Hibernate versions and their fix counterparts is in the ta
 
 ## Installation of the full project
 
-`DbAssist-jpa-testcases` requires installation of the project `DbAssist-commons`, which contains shared code between two fixes (for annotations and .hbm files) and also uses liquibase plugin to automatically setup the SQL test database with proper tables and fields, so that unit tests can be run.
+The project consists of three main parts: the fixes for different entity mapping method and Hibernate versions, their testing modules and the utility classes for JPA.
+
+```
+DbAssistBuilder (root)
+
+    DbAssist-4.2.21        |
+    DbAssist-4.3.11        |
+    ...                    | 
+    DbAssist-5.2.2         } fixes
+    DbAssist-hbm-3.3.2     |
+    DbAssist-hbm-3.6.10    |
+
+
+    DbAssist-test-commons  |
+    DbAssist-hbm-tester    } testing modules
+    DbAssist-jpa-tester    |
+
+
+    DbAssist-jpa-commons   | contains utility classes ConditionsBuilder, AbstractRepository etc.
+    
+```
+
+The project `DbAssist-test-commons` contains the shared code between two fixes (for annotations and .hbm files) and also uses liquibase plugin to automatically setup the SQL test database with proper tables and fields, so that the unit tests can be run.
+
+### Building and testing the project 
+
+In order to run the tests for all the supported hibernate versions and both entity mapping methods, use command `mvn install` in the `DbAssistBuilder` project. 
+
+It will first build the projects for all the fixes, then build the projects for testing and their dependencies, and finally it will run the tests for each Hibernate and fix version separately. We are using the Groovy script and Maven custom plugin to perform these steps correctly and in a proper order.
+
+Specify which tests to run for either JPA or HBM case by adding or removing `<param>` tag in `DbAssist-jpa-tester` .pom file.
+
+Before starting building, add `mvn` to the PATH and also set up the database, as explained in the next section.
+
+### Testing the project for only one version
+
+The testing of a single version of the fix can be achieved by temporarily overriding for example `DbAssist-jpa-tester` .pom file (for JPA case) and changing the following line.
+```
+<montrosesoftware.version>DbAssist-5.2.2</montrosesoftware.version>
+```
 
 ### Configuring the database for unit tests
 
 The unit tests in DbAssist use the external DB to test its functionality. Therefore it is needed that you install for example Microsoft SQL Server before running them. 
 
 #### Settings
-You need to set up the connection settings and credentials used to connect to your DB in following places:
+You need to set up the connection settings and credentials used to connect to your DB in following files:
 * `\DbAssist-commons\src\main\resources\liquibase.properties` (for creating schemas and tables)
 * `\DbAssist-hbm-tester\src\main\resources\hibernate.cfg.xml` (for HBM test cases)
 * `\DbAssist-jpa-testcases\src\test\resources\config\application.properties` (for Spring settings in JPA testers)
-
-#### Using liquibase plugin to set up DB
-In order to create all the necessary schemas and tables run the command `mvn install` in the project `DbAssist-commons`.
 

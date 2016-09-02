@@ -1,0 +1,172 @@
+## Introduction
+
+The article presents a clean and simple way to solve the well-known issue with JVM adding improper time shift to dates, when saving to or reading from a database. This bug occurs when a local machine and a SQL server have different time zone set up. The solution differs depending on whether we use JPA Annotations or Hibernate Mapping files (.hbm) to define entities and their relations in the database.
+The project including both fixes and the unit tests for them is stored in the repository on github: `https://github.com/montrosesoftware/DbAssist`
+
+The provided unit testing should be treated also as an example of how to use the classes provided with DbAssist library. In order to run the unit tests you need to set up a database, so that the `liquibase` plugin used in `DbAssist-test-commons` project can create necessary schemas and tables.
+
+## Supported versions
+
+### Hibernate
+
+The list of supported Hibernate versions and their fix counterparts is in the table below:
+
+| Hibernate version | HBM                  | JPA    |
+| :---------------- |:--------------------:| :-----:|
+| 3.3.2.GA          | `DbAssist-hbm-3.3.2` | N/A |
+| 3.6.10.Final      | `DbAssist-hbm-3.6.10`| N/A |
+| 4.2.21.Final      | `DbAssist-4.2.21`    | `DbAssist-4.2.21`|
+| 4.3.11.Final      | `DbAssist-4.3.11`    | `DbAssist-4.3.11`|
+| 5.0.10.Final      | `DbAssist-5.0.10`    | `DbAssist-5.0.10`|
+| 5.1.1.Final       | `DbAssist-5.1.1`     | `DbAssist-5.1.1` |
+| 5.2.2.Final       | `DbAssist-5.2.2`     | `DbAssist-5.2.2` |
+
+### Spring Boot
+
+`1.2.2.RELEASE`
+`1.4.0.RELEASE`
+
+### JDBC SQL Driver
+
+`4.0`
+`4.1`
+`4.2`
+
+## Explanation of the problem
+
+The reason why we face the time zone shift is the fact that JVM does a poor job at distinguishing local dates from UTC0 time zone dates and converting them one into another, when we work with the DB. In other words, when we are trying to save a specific date to the database using two different approaches, one with plain SQL query and another with Hibernate, the dates actually saved into the database are different. That is because when we create a SQL query, we remember about converting the local date variable into UTC0 time zone. At the same time, Hibernate does not apply a similar conversion and what it saves is an untouched local date, but mistook by the DB as a UTC0 date.
+
+```java
+UserRepository uRepo = getUserRepository();             //Obtain a user repository 
+User userToSave = getExampleUserData();
+
+uRepo.saveAsPlainSQL(userToSave);			//plain SQL with Local to UTC0
+//time zone conversion
+userToSave.setId(userToSave.getId()+1);
+uRepo.save(userToSave);					//hibernate
+
+List<Object[]> userObjects = uRepo.getDataByPlainSQL();	//read
+assertEquals(2, userObjects.size());
+
+int columnsNumber = userObjects.get(0).length;		//compare column data one by one
+for (int i = 0; i < columnsNumber; i++) {
+    Object[] first = userObjects.get(0);
+    Object[] second = userObjects.get(1);
+    assertEquals(first[i], second[i]);			//fails for date value
+}
+```
+
+The same issue occurs, when we try to simply read from a database. To simulate such a case, we have used a plain SQL query to write data into the DB and then used Hibernate’s `find` method to get these values. Again, since JVM considers the read dates as the local dates and does not apply a proper time zone conversion, what was stored as a UTC0 date inside the DB, now is a local date inside JVM (with the same “raw” value).
+
+```java
+User userExpected = getExampleUserData();
+UserRepository uRepo = getUserRepository();               
+uRepo.saveAsPlainSQL(userExpected);
+User userActual = uRepo.getEntityManager().find(User.class, userExpected.getId());
+assertEquals("Dates not the same", userExpected.getCreatedAt(), userActual.getCreatedAt());
+```
+
+Result:
+```
+java.lang.AssertionError: Dates not the same 
+Expected :Sun Jun 12 16:54:15 CEST 2016
+Actual   :2016-06-12 14:54:15.0
+```
+
+## Partial solution
+In order to make sure Hibernate does not fail to read/write dates properly, we forced him to treat the date types from SQL as our custom date type, which extends the suitable type from Hibernate. The fix differs a bit depending on whether we use JPA Annotations or Hibernate .hbm files, but the essence of the solution is quite straightforward: we override the setters and getters of such a type so that it applies the aforementioned UTC/Local or Local/UTC conversion.
+
+To illustrate it, let’s look at the following date type class used in .hbm approach fix:
+
+`UtcTimestampType.java`
+```java
+import org.hibernate.type.DateType;
+public class UtcDateType extends DateType {
+
+    private static final TimeZone UTC = TimeZone.getTimeZone("UTC");
+
+    @Override
+    public Object get(ResultSet rs, String name) throws SQLException {
+        return rs.getDate(name, Calendar.getInstance(UTC));
+    }
+	
+    @Override
+    public void set(PreparedStatement st, Object value, int index) throws SQLException{...}
+    ...
+}
+```
+
+To instruct Hibernate to use this type, we use the following line inside the entity .hbm file:
+
+`User.hbm.xml`
+```xml
+<property name="createdAt" type="com.montrosesoftware.hbm.UtcTimestampType" column="created_at"/>
+```
+
+In case of JPA annotations, we use a different date type class, because we override the different methods. Also, we use `@TypeDef` annotations to map standard date types into our custom ones:
+
+`package-info.java`
+```
+@TypeDef(name = "UtcDateType", defaultForType = Date.class, typeClass = UtcDateType.class),
+package com.montrosesoftware.types;
+```
+
+## Full solution: DbAssist library
+The fixes shown before do not work in one case: when we use Hibernate with Spring Specification class to specify the SQL `WHERE` conditions. The problem is that when we create predicates in a standard way, JPA applies non-converted date values to build SQL query. Therefore we need to separately specify `WHERE` conditions and later inject converted date values into the query using `TypedQuery.setParameter` method. As you can see in the code below, it makes the code quite hard to understand and maintain:
+
+Using Specification:
+```java
+CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+CriteriaQuery<User> criteriaQuery = criteriaBuilder.createQuery(User.class);
+Root<User> userRoot = criteriaQuery.from(User.class);
+
+String paramName = "pn";
+Specification<User> specs = (root, query, cb) ->
+        cb.equal(root.get("createdAt"), cb.parameter(Date.class, paramName));
+
+Predicate predicate = specs.toPredicate(userRoot,criteriaQuery, criteriaBuilder);
+criteriaQuery.where(predicate);
+
+TypedQuery<User> typedQuery = entityManager.createQuery(criteriaQuery);
+typedQuery.setParameter(paramName, utcDate);
+
+List<User> results = typedQuery.getResultList();
+```
+
+In order to make our solution complete, we introduced DbAssist library with the classes `ConditionsBuilder` and `AbstractRepository`, which allow us to easily create complex logical combinations of conditions and at the same time handle necessary time zone conversions.
+
+Using our ConditionsBuilder:
+```java
+ConditionsBuilder conditionsBuilder = new ConditionsBuilder();
+HierarchyCondition conA = conditionsBuilder.equal("createdAt", utcDateA);
+HierarchyCondition conB = conditionsBuilder.equal("createdAt", utcDateB);
+conditionsBuilder.apply(or(conA, conB));
+List<User> results = uRepo.find(conditionsBuilder);
+```
+
+## Summary
+The article presents our approach to fix popular JVM date shift issue and also introduces our custom conditions library, which allows us to easily apply very complex hierarchical conditions on the query. It handles all the necessary time zone conversions between JVM and DB automatically, so there is no need to do it manually. In addition, the whole library is open source and offers much easier way to control the conditions we want to put on the query, including the whole logical hierarchies of conditions even for joined entities. 
+The full code with usage examples can be found on our github. If you want just to install the fix, add the following dependency to your .pom file:
+
+### For JPA Annotations:
+
+```xml
+<dependency>
+    <groupId>com.montrosesoftware</groupId>
+    <artifactId>DbAssist-5.2.2</artifactId>
+    <version>1.0-RELEASE</version>
+</dependency>
+```
+
+### For HBM files:
+
+```xml
+<dependency>
+    <groupId>com.montrosesoftware</groupId>
+    <artifactId>DbAssist-hbm-3.6.10</artifactId>
+    <version>1.0-RELEASE</version>
+</dependency>
+```
+
+More examples and a tutorial for DbAssist library can be found on a soon-to-be-release wiki page.
+

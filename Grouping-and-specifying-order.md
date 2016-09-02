@@ -130,10 +130,10 @@ SELECT AVG(users.salary) FROM users
 ...
 GROUP BY
 users.category,
-certificate.name
+certificates.name
 ORDER BY
 users.category,
-certificate.name
+certificates.name
 ```
 
 

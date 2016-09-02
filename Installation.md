@@ -1,8 +1,10 @@
 ## Installation of the fix
 
-In order to fix the issue with Hibernate, you need to determine first if you want to use JPA annotations or .hbm files. Depending on your choice, use one of the following:
+### Add dependency
 
-### For JPA Annotations:
+In order to fix the issue with date shift, you need to determine first if you want to use JPA annotations or .hbm files. Depending on your choice, use one of the following:
+
+#### For JPA Annotations:
 
 ```xml
 <dependency>
@@ -12,7 +14,7 @@ In order to fix the issue with Hibernate, you need to determine first if you wan
 </dependency>
 ```
 
-### For HBM files:
+#### For HBM files:
 
 ```xml
 <dependency>
@@ -21,6 +23,7 @@ In order to fix the issue with Hibernate, you need to determine first if you wan
     <version>1.0-RELEASE</version>
 </dependency>
 ```
+
 
 The list of supported Hibernate versions and their fix counterparts is in the table below:
 
@@ -62,13 +65,24 @@ The project `DbAssist-test-commons` contains the shared code between two fixes (
 
 ### Building and testing the project with unit tests
 
-In order to run the tests for all the supported hibernate versions and both entity mapping methods, use command `mvn install` in the `DbAssistBuilder` project. 
+In order to run the tests for all the supported hibernate versions and both entity mapping methods, use command 
+```
+mvn install
+```
+in the `DbAssistBuilder` project. 
 
 It will first build the projects for all the fixes, then build the projects for testing and their dependencies, and finally it will run the tests for each Hibernate and fix version separately. We are using the Groovy script and Maven custom plugin to perform these steps correctly and in a proper order.
 
 Specify which tests to run for either JPA or HBM case by adding or removing `<param>` tag in `DbAssist-jpa-tester` .pom file.
 
+### Requirements
+
 Before starting building, add `mvn` to the PATH and also set up the database, as explained in the next section.
+
+#### Installation of SQL JDBC driver
+
+Install Microsoft JDBC Driver 4.0 from link `https://www.microsoft.com/en-us/download/details.aspx?id=11774`
+Installation can be done by changing the `.jar` name to `sqljdbc4-4.0.jar` and copying that file into Maven local repository `\.m2\repository\com\microsoft\sqlserver\sqljdbc4\4.0\`
 
 ### Testing the project for only one version
 

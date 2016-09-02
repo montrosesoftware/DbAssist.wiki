@@ -18,7 +18,7 @@ The rest of the article shows how to use the selected methods. A few examples sh
 The `count` method returns Long object.
 ```java
 ConditionsBuilder c = new ConditionsBuilder();
-HierarchyCondition hc = c.equal("name", "Mont");
+Condition hc = c.equal("name", "Mont");
 c.apply(hc);
 Long count = uRepo.count(c);
 ```
@@ -31,7 +31,7 @@ SELECT COUNT(id) FROM users WHERE name = 'Mont'
 The `sum` method returns whatever type is returned as a result of SQL query. For example Integer for INT database type, and Double for DOUBLE type.
 ```java
 ConditionsBuilder c = new ConditionsBuilder();
-HierarchyCondition hc = c.lessThan("salary", 10000.0);
+Condition hc = c.lessThan("salary", 10000.0);
 c.apply(hc);
 Long count = uRepo.sum(c, "id");
 ```

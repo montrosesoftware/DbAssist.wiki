@@ -116,8 +116,24 @@ OrderBy orderBy = new OrderBy();
 orderBy
         .asc(cb, "category")
         .asc(builderCerts, "name");
+
+List<Tuple> result = uRepo.findAttributes(selectionList, cb, orderBy, groupBy);
 ```
 
 It is important to remember, that the field(s) specified in `orderBy` have to be contained in the group of the ones previously specified in `groupBy`.
+
+Result:
+```sql
+SELECT AVG(users.salary) FROM users
+...
+... JOIN ...
+...
+GROUP BY
+users.category,
+certificate.name
+ORDER BY
+users.category,
+certificate.name
+```
 
 

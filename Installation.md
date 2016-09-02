@@ -60,7 +60,7 @@ DbAssistBuilder (root)
 
 The project `DbAssist-test-commons` contains the shared code between two fixes (for annotations and .hbm files) and also uses liquibase plugin to automatically setup the SQL test database with proper tables and fields, so that the unit tests can be run.
 
-### Building and testing the project 
+### Building and testing the project with unit tests
 
 In order to run the tests for all the supported hibernate versions and both entity mapping methods, use command `mvn install` in the `DbAssistBuilder` project. 
 
@@ -83,7 +83,7 @@ The unit tests in DbAssist use the external DB to test its functionality. Theref
 
 #### Settings
 You need to set up the connection settings and credentials used to connect to your DB in following files:
-* `\DbAssist-commons\src\main\resources\liquibase.properties` (for creating schemas and tables)
-* `\DbAssist-hbm-tester\src\main\resources\hibernate.cfg.xml` (for HBM test cases)
-* `\DbAssist-jpa-testcases\src\test\resources\config\application.properties` (for Spring settings in JPA testers)
+* `DbAssist-test-commons\src\main\resources\liquibase.properties` (for creating schemas and tables)
+* `DbAssist-hbm-tester\src\main\resources\hibernate.cfg.xml` (for HBM test cases)
+* `DbAssist-jpa-tester\src\test\resources\config\application.properties` (for Spring settings in JPA testers)
 

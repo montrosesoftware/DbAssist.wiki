@@ -1,6 +1,6 @@
 ## Concept
 
-The generic AbstractRepository class provides implementation of methods used to get whole entity, single attributes or a group of attributes. It allows us to add multiple conditions and fetch callbacks on the query. 
+The generic `AbstractRepository` class provides implementation of methods used to get whole entity, single attributes or a group of attributes. It allows us to add multiple conditions and fetch callbacks on the query. 
 
 Let's see the setup with the example of the entity class `User.java`
 ```java
@@ -22,7 +22,7 @@ public class User {
     ...
 }
 ```
-Then we create a UserRepository extending AbstractRepository<User>:
+Then we create a `UserRepository` extending `AbstractRepository<User>`:
 
 ```java
 @Repository

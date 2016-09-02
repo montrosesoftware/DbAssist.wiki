@@ -120,16 +120,16 @@ The method prepares the SQL query to read a few specific attributes of the entit
 
 #### Example
 ```java
-//prepare attributes to select
-SelectionList<User> selectionList = (criteriaBuilder, root) -> new ArrayList<>(Arrays.asList(
-        root.get("id"),
-        root.get("name")
-        ));
-
 //prepare and apply conditions
 ConditionsBuilder cb = new ConditionsBuilder();
 HierarchyCondition hc = cb.inRangeCondition("id", 1, 5);
 cb.apply(hc);
+
+//prepare attributes to select
+SelectionList selectionList = new SelectionList();
+selectionList
+        .select(cb, "id")
+        .select(cb, "name");
 
 //get data from the DB
 List<Tuple> tuples = uRepo.findAttributes(selectionList, cb);

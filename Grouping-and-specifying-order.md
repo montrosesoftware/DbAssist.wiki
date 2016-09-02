@@ -22,7 +22,7 @@ Now we have to create a `ConditionsBuilder` and a `SelectionList` which keeps th
 
 ```java
 ConditionsBuilder cb = new ConditionsBuilder();
-HierarchyCondition hc = cb.equal("category", "worker");
+Condition hc = cb.equal("category", "worker");
 cb.apply(hc);
 
 SelectionList selectionList = new SelectionList();

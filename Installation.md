@@ -75,15 +75,26 @@ It will first build the projects for all the fixes, then build the projects for 
 
 Specify which tests to run for either JPA or HBM case by adding or removing `<param>` tag in `DbAssist-jpa-tester` .pom file.
 
-### Requirements
+### Pre-requirements
 
 Before starting building, add `mvn` to the `PATH` environmental variable and also set up the database, as explained in the next section.
 
 #### Installation of SQL JDBC driver
 
 Install Microsoft JDBC Driver 4.0 from link `https://www.microsoft.com/en-us/download/details.aspx?id=11774`
-Installation can be done by changing the `.jar` name to `sqljdbc4-4.0.jar` and copying that file into Maven local repository `\.m2\repository\com\microsoft\sqlserver\sqljdbc4\4.0\`
+Installation can be done by changing the `.jar` name to `sqljdbc4-4.0.jar` and install that jar into Maven local repository `\.m2\repository\com\microsoft\sqlserver\sqljdbc4\4.0\`
 
+
+/////TO BE FINISHED !!!!
+If you would like to use a different database engine please include it's JDBC driver dependency in the following project: 
+* 'DbAssist-test-commons
+
+Then update the following files:
+* `DbAssist-test-commons\src\main\resources\liquibase.properties` (for creating schemas and tables)
+* `DbAssist-hbm-tester\src\main\resources\hibernate.cfg.xml` (for HBM test cases)
+* `DbAssist-jpa-tester\src\test\resources\config\application.properties` (for Spring settings in JPA testers)
+
+Then update 
 #### Configuring the database for unit tests
 
 The unit tests in DbAssist use the external DB to test its functionality.
@@ -92,7 +103,6 @@ You need to set up the connection settings and credentials used to connect to yo
 * `DbAssist-test-commons\src\main\resources\liquibase.properties` (for creating schemas and tables)
 * `DbAssist-hbm-tester\src\main\resources\hibernate.cfg.xml` (for HBM test cases)
 * `DbAssist-jpa-tester\src\test\resources\config\application.properties` (for Spring settings in JPA testers)
-
 
 ### Testing the project for only one version
 

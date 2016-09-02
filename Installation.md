@@ -84,13 +84,6 @@ Before starting building, add `mvn` to the `PATH` environmental variable and als
 Install Microsoft JDBC Driver 4.0 from link `https://www.microsoft.com/en-us/download/details.aspx?id=11774`
 Installation can be done by changing the `.jar` name to `sqljdbc4-4.0.jar` and copying that file into Maven local repository `\.m2\repository\com\microsoft\sqlserver\sqljdbc4\4.0\`
 
-### Testing the project for only one version
-
-The testing of a single version of the fix can be achieved by temporarily overriding for example `DbAssist-jpa-tester` .pom file (for JPA case) and changing the following line.
-```
-<montrosesoftware.version>DbAssist-5.2.2</montrosesoftware.version>
-```
-
 ### Configuring the database for unit tests
 
 The unit tests in DbAssist use the external DB to test its functionality.
@@ -100,3 +93,10 @@ You need to set up the connection settings and credentials used to connect to yo
 * `DbAssist-hbm-tester\src\main\resources\hibernate.cfg.xml` (for HBM test cases)
 * `DbAssist-jpa-tester\src\test\resources\config\application.properties` (for Spring settings in JPA testers)
 
+
+#### Testing the project for only one version
+
+The testing of a single version of the fix can be achieved by temporarily overriding for example `DbAssist-jpa-tester` .pom file (for JPA case) and changing the following line.
+```
+<montrosesoftware.version>DbAssist-5.2.2</montrosesoftware.version>
+```

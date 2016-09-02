@@ -77,7 +77,7 @@ Specify which tests to run for either JPA or HBM case by adding or removing `<pa
 
 ### Requirements
 
-Before starting building, add `mvn` to the PATH and also set up the database, as explained in the next section.
+Before starting building, add `mvn` to the `PATH` environmental variable and also set up the database, as explained in the next section.
 
 #### Installation of SQL JDBC driver
 
@@ -93,9 +93,8 @@ The testing of a single version of the fix can be achieved by temporarily overri
 
 ### Configuring the database for unit tests
 
-The unit tests in DbAssist use the external DB to test its functionality. Therefore it is needed that you install for example Microsoft SQL Server before running them. 
+The unit tests in DbAssist use the external DB to test its functionality.
 
-#### Settings
 You need to set up the connection settings and credentials used to connect to your DB in following files:
 * `DbAssist-test-commons\src\main\resources\liquibase.properties` (for creating schemas and tables)
 * `DbAssist-hbm-tester\src\main\resources\hibernate.cfg.xml` (for HBM test cases)

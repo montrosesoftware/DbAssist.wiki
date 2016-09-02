@@ -22,7 +22,7 @@ In order to fix the issue with Hibernate, you need to determine first if you wan
 </dependency>
 ```
 
-The list of supported Hibernate versions and its fix counterparts is in the table below:
+The list of supported Hibernate versions and their fix counterparts is in the table below:
 
 | Hibernate version | HBM                  | JPA    |
 | :---------------- |:--------------------:| :-----:|

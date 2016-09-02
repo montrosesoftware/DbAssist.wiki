@@ -78,7 +78,7 @@ In order to make sure Hibernate does not fail to read/write dates properly, we f
 
 To illustrate it, let’s look at the following date type class used in .hbm approach fix:
 
-`UtcTimestampType.java`
+`UtcDateType.java`
 ```java
 import org.hibernate.type.DateType;
 public class UtcDateType extends DateType {
@@ -138,8 +138,8 @@ In order to make our solution complete, we introduced DbAssist library with the 
 Using our ConditionsBuilder:
 ```java
 ConditionsBuilder conditionsBuilder = new ConditionsBuilder();
-HierarchyCondition conA = conditionsBuilder.equal("createdAt", utcDateA);
-HierarchyCondition conB = conditionsBuilder.equal("createdAt", utcDateB);
+Condition conA = conditionsBuilder.equal("createdAt", utcDateA);
+Condition conB = conditionsBuilder.equal("createdAt", utcDateB);
 conditionsBuilder.apply(or(conA, conB));
 List<User> results = uRepo.find(conditionsBuilder);
 ```

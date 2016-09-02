@@ -65,7 +65,7 @@ The project `DbAssist-test-commons` contains the shared code between two fixes (
 
 ### Building and testing the project with unit tests
 
-In order to run the tests for all the supported hibernate versions and both entity mapping methods, use command 
+In order to run the tests for all the supported hibernate versions and both entity mapping methods, use the command 
 ```
 mvn install
 ```

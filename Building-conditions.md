@@ -1,6 +1,6 @@
 ### Building complex conditions on query
 
-To add a single condition you have to create a new ConditionsBuilder instance, and use it to apply the a HierarchyCondition returned by one of the following methods (similar to ones in JPA’s CriteriaBuilder):
+To add a single condition you have to create a new ConditionsBuilder instance, and use it to apply the a Condition returned by one of the following methods (similar to ones in JPA’s CriteriaBuilder):
 
 * `equal`
 * `greaterThan`
@@ -24,7 +24,7 @@ For example, to get a list of users on condition that the value of its field id 
 
 ```java
 ConditionsBuilder cb = new ConditionsBuilder();
-HierarchyCondition hc = cb.lessThan("id", 15);
+Condition hc = cb.lessThan("id", 15);
 cb.apply(hc);
 List<User> users = uRepo.find(cb);
 ```
@@ -35,12 +35,12 @@ The code will construct the following query:
 ... WHERE user.id < 15
 ```
 
-The key thing to remember is that whenever we call the ConditionsBuilder’s method such as lessThan(), we do not add the condition to the list of conditions. We have to do it by calling method `ConditionsBuilder.apply(hierarchyCondition)`. The `hierarchyCondition` can be a result of complex `and` and `or` combinations of conditions. The following code shows usage of `and` method.
+The key thing to remember is that whenever we call the ConditionsBuilder’s method such as lessThan(), we do not add the condition to the list of conditions. We have to do it by calling method `ConditionsBuilder.apply(Condition)`. The `Condition` can be a result of complex `and` and `or` combinations of conditions. The following code shows usage of `and` method.
 
 ```java
 ConditionsBuilder cb = new ConditionsBuilder();
-HierarchyCondition c1 = cb.lessThan("id", 15);
-HierarchyCondition c2 = cb.equal("name", 'Mont');
+Condition c1 = cb.lessThan("id", 15);
+Condition c2 = cb.equal("name", 'Mont');
 cb.apply(and(c1, c2));
 List<User> users = uRepo.find(cb);
 ```
@@ -56,13 +56,13 @@ As mentioned before, there is a way to combine many conditions in more complex e
 ConditionsBuilder cb = new ConditionsBuilder();
 
 //prepare conditions
-HierarchyCondition c1 = cb.lessThan("id", 15);
-HierarchyCondition c2 = cb.equal("name", 'Mont');
+Condition c1 = cb.lessThan("id", 15);
+Condition c2 = cb.equal("name", 'Mont');
 ...
-HierarchyCondition c5 = ...
+Condition c5 = ...
 
 //construct logical expression
-HierarchyCondition hc = or(
+Condition hc = or(
         and(c1, c2),
         or(c3, and(c4, c5))
 );
@@ -89,10 +89,10 @@ Then we introduce conditions, remembering that we have to call the builder corre
 
 ```java
 //create conditions
-HierarchyCondition cUserId = builderUsers.lessThan("id", 15);
-HierarchyCondition cCertName = builderCerts.equal("name", "Java Cert");
+Condition cUserId = builderUsers.lessThan("id", 15);
+Condition cCertName = builderCerts.equal("name", "Java Cert");
 
-HierarchyCondition hc = or(cUserId, cCertName);
+Condition hc = or(cUserId, cCertName);
 
 builderUsers.apply(hc);
 List<User> users = uRepo.find(builderUsers);
@@ -113,15 +113,15 @@ ConditionsBuilder builderProvider = builderCerts.join("provider", JoinType.LEFT)
 ConditionsBuilder builderCountry = builderProvider.join("country", JoinType.LEFT);
 
 //create conditions
-HierarchyCondition conUserIdGreaterThanOrEqual = cb.greaterThanOrEqualTo("id", 0);
-HierarchyCondition conUserIdLessThan = cb.lessThan("id", 15);
-HierarchyCondition conCertIdLessThan = builderCerts.lessThan("id", 5);
-HierarchyCondition conCertIdGreaterThanOrEqual = builderCerts.greaterThanOrEqualTo("id", 0);
-HierarchyCondition conProvName = builderProvider.equal("name", "Provider 1");
-HierarchyCondition conCountryName = builderCountry.equal("name", "USA");
+Condition conUserIdGreaterThanOrEqual = cb.greaterThanOrEqualTo("id", 0);
+Condition conUserIdLessThan = cb.lessThan("id", 15);
+Condition conCertIdLessThan = builderCerts.lessThan("id", 5);
+Condition conCertIdGreaterThanOrEqual = builderCerts.greaterThanOrEqualTo("id", 0);
+Condition conProvName = builderProvider.equal("name", "Provider 1");
+Condition conCountryName = builderCountry.equal("name", "USA");
 
 //create complex logical expression
-HierarchyCondition hc = or(
+Condition hc = or(
         and(conUserIdGreaterThanOrEqual, conUserIdLessThan),
         or(
                 and(conCertIdGreaterThanOrEqual, conCertIdLessThan),

@@ -57,7 +57,7 @@ DbAssistBuilder (root)
     DbAssist-jpa-tester    |
 
 
-    DbAssist-jpa-commons   | contains utility classes ConditionsBuilder, AbstractRepository etc.
+    DbAssist-jpa-commons   | utility classes ConditionsBuilder, AbstractRepository etc.
     
 ```
 

@@ -4,6 +4,8 @@ DbAssist provides support for adding `GROUP BY` and `ORDER BY` keywords to the S
 
 ### Group By
 
+#### Simple use for one entity
+
 First let's save example users data into DB:
 
 ```java
@@ -15,32 +17,31 @@ saveUsersData(uRepo, new ArrayList<User>() {{
 }});
 ```
 
-Now we have to create a `SelectionList`, which keeps information about which aggregate functions to calculate when grouping is applied.
+
+Now we have to create a `ConditionsBuilder` and a `SelectionList` which keeps the information about which aggregate functions to calculate when grouping is applied and to which entity (entity corresponding to the specified `ConditionsBuilder`
 
 ```java
-AbstractRepository.SelectionList<User> selectionList = (builder, root) -> Arrays.asList(
-        builder.sum(root.get("salary")),
-        builder.avg(root.get("salary")),
-        builder.count(root.get("id"))
-);
+ConditionsBuilder cb = new ConditionsBuilder();
+HierarchyCondition hc = cb.equal("category", "worker");
+cb.apply(hc);
+
+SelectionList selectionList = new SelectionList();
+selectionList
+        .sum(cb, "salary")
+        .avg(cb, "salary")
+        .count(cb, "id")
 ```
 
-We specify grouping with a list of lambdas, as shown below. Here we are using only one `Group By` statement, so we are passing a list containing only one lambda.
+We specify grouping as shown below. Here we are using only one `Group By` statement, so we are calling the `groupBy` method once (for a field `category` from the entity corresponding to `cb`, here it is a `User` entity).
 
 ```java
-AbstractRepository.GroupBy<User> groupBy = (root) -> Arrays.asList(
-        root.get("category")
+GroupBy groupBy = new GroupBy();
+groupBy.groupBy(cb, "category");
 );
 ```
-
-Finally, let's add a condition so that we get the results for only "worker" category.
-
+Then we can call `findAttributes` method, remembering to pass all the information about query:
 ```java
-ConditionsBuilder conditions = new ConditionsBuilder();
-HierarchyCondition hc = conditions.equal("category", "worker");
-conditions.apply(hc);
-
-List<Tuple> results = uRepo.findAttributes(selectionList, conditions, null, null, groupBy);
+List<Tuple> results = uRepo.findAttributes(selectionList, cb, groupBy);
 Tuple groupWorkersResults = results.get(0);
 
 Double sumSalaryWorkers = (Double) groupWorkersResults.get(0);
@@ -48,7 +49,7 @@ Double avgSalaryWorkers = (Double) groupWorkersResults.get(1);
 Long numWorkers = (Long) groupWorkersResults.get(2);
 ```
 
-We are using here a method `findAttributes(...)`, which instead of returning the whole entity, gives us a list of tuples containing the values specified inside `SelectionList`.
+We are using here a method `findAttributes`, which instead of returning the whole entity, gives us a list of tuples containing the values specified inside `SelectionList`.
 
 Result:
 ```sql

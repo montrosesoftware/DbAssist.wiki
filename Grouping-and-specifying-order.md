@@ -18,7 +18,7 @@ saveUsersData(uRepo, new ArrayList<User>() {{
 ```
 
 
-Now we have to create a `ConditionsBuilder` and a `SelectionList` which keeps the information about which aggregate functions to calculate when grouping is applied and to which entity (entity corresponding to the specified `ConditionsBuilder`
+Now we have to create a `ConditionsBuilder` and a `SelectionList` which keeps the information about which aggregate functions to calculate when grouping is applied and to which entity (the entity corresponding to the specified `ConditionsBuilder`
 
 ```java
 ConditionsBuilder cb = new ConditionsBuilder();

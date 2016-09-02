@@ -57,8 +57,8 @@ It returns the list of entities which meet the conditions specified in `Conditio
 ```java
 //prepare and apply conditions
 ConditionsBuilder cb = new ConditionsBuilder();
-HierarchyCondition c1 = cb.greaterThan("id", 3);
-HierarchyCondition c2 = cb.lessThan("id", 10);
+Condition c1 = cb.greaterThan("id", 3);
+Condition c2 = cb.lessThan("id", 10);
 cb.apply(and(c1, c2));
 
 //specify the order of the result list
@@ -94,7 +94,7 @@ It returns a list of entities meeting the conditions from the DB.
 ```java
 //prepare and apply conditions
 ConditionsBuilder cb = new ConditionsBuilder();
-HierarchyCondition hc = cb.equal("createdAt", date);
+Condition hc = cb.equal("createdAt", date);
 cb.apply(hc);
 
 //read only names of the entity
@@ -122,7 +122,7 @@ The method prepares the SQL query to read a few specific attributes of the entit
 ```java
 //prepare and apply conditions
 ConditionsBuilder cb = new ConditionsBuilder();
-HierarchyCondition hc = cb.inRangeCondition("id", 1, 5);
+Condition hc = cb.inRangeCondition("id", 1, 5);
 cb.apply(hc);
 
 //prepare attributes to select

@@ -5,13 +5,12 @@ Project also introduces `ConditionsBuilder` class which enables the user to easi
 
 ## Installation
 
-* Install Microsoft JDBC Driver 4.0 from link `https://www.microsoft.com/en-us/download/details.aspx?id=11774`
+### Add dependency
 
-Installation can be done by changing the .jar name to `sqljdbc4-4.0.jar` and copying that file into Maven local repository `\.m2\repository\com\microsoft\sqlserver\sqljdbc4\4.0\`
+In order to fix the issue with date shift, you need to determine first if you want to use JPA annotations or .hbm files. Depending on your choice, use one of the following:
 
-* Install the fix by adding the following dependency into your project's .pom file (for correct versions look up the table in the Compatibility section)
+#### For JPA Annotations:
 
-### For JPA Annotations:
 ```xml
 <dependency>
     <groupId>com.montrosesoftware</groupId>
@@ -20,7 +19,8 @@ Installation can be done by changing the .jar name to `sqljdbc4-4.0.jar` and cop
 </dependency>
 ```
 
-### For HBM files:
+#### For HBM files:
+
 ```xml
 <dependency>
     <groupId>com.montrosesoftware</groupId>
@@ -28,22 +28,20 @@ Installation can be done by changing the .jar name to `sqljdbc4-4.0.jar` and cop
     <version>1.0-RELEASE</version>
 </dependency>
 ```
-
 ## Compatibility
 
 ### Hibernate
+The list of supported Hibernate versions and their fix counterparts is in the table below:
 
-The table shows what version of fix to use depending on the Hibernate version we use and the entity mapping method (.hbm files or JPA annotations):
-
-| Hibernate version   | HBM                  | JPA    |
-| :------------------ |:--------------------:| :-----:|
-| `3.3.2.GA`          | `DbAssist-hbm-3.3.2` | N/A |
-| `3.6.10.Final`      | `DbAssist-hbm-3.6.10`| N/A |
-| `4.2.21.Final`      | `DbAssist-4.2.21`    | `DbAssist-4.2.21`|
-| `4.3.11.Final`      | `DbAssist-4.3.11`    | `DbAssist-4.3.11`|
-| `5.0.10.Final`      | `DbAssist-5.0.10`    | `DbAssist-5.0.10`|
-| `5.1.1.Final`       | `DbAssist-5.1.1`     | `DbAssist-5.1.1` |
-| `5.2.2.Final`       | `DbAssist-5.2.2`     | `DbAssist-5.2.2` |
+| Hibernate version | HBM                  | JPA    |
+| :---------------- |:--------------------:| :-----:|
+| 3.3.2.GA          | `DbAssist-hbm-3.3.2` | N/A |
+| 3.6.10.Final      | `DbAssist-hbm-3.6.10`| N/A |
+| 4.2.21.Final      | `DbAssist-4.2.21`    | `DbAssist-4.2.21`|
+| 4.3.11.Final      | `DbAssist-4.3.11`    | `DbAssist-4.3.11`|
+| 5.0.10.Final      | `DbAssist-5.0.10`    | `DbAssist-5.0.10`|
+| 5.1.1.Final       | `DbAssist-5.1.1`     | `DbAssist-5.1.1` |
+| 5.2.2.Final       | `DbAssist-5.2.2`     | `DbAssist-5.2.2` |
 
 ### JDBC SQL Driver
 * `4.0`
@@ -54,7 +52,7 @@ The table shows what version of fix to use depending on the Hibernate version we
 * `1.2.2.RELEASE`
 * `1.4.0.RELEASE`
 
-## Usage
+## Usage of `DbAssist-jpa-commons` library
 
 ```java
 ConditionsBuilder cb = new ConditionsBuilder();

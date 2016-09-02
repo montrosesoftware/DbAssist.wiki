@@ -39,7 +39,7 @@ GroupBy groupBy = new GroupBy();
 groupBy.groupBy(cb, "category");
 );
 ```
-Then we can call `findAttributes` method, remembering to pass all the information about query:
+Then we can call `findAttributes` method, remembering to pass all the information about the query:
 ```java
 List<Tuple> results = uRepo.findAttributes(selectionList, cb, groupBy);
 Tuple groupWorkersResults = results.get(0);
@@ -64,7 +64,7 @@ GROUP BY users.category
 
 ### Order By
 
-We specify the sorting keywords by using `OrderBy` class, which allows us to specify the sorting order by attributes from multiple entities. In order to add the ascending or descending order, we use either `asc` or `desc` methods. These methods accept the ConditionsBuilder (corresponding to the entity, from which the attribute comes from) and a String - name of the attribute from this entity.
+We specify the sorting keywords by using `OrderBy` class, which allows us to specify the sorting order by attributes from multiple entities. In order to add the ascending or descending order, we use either `asc` or `desc` methods. These methods take the ConditionsBuilder parameter (corresponding to the entity, from which the attribute comes from) and a String - name of the attribute from this entity.
 
 The sequence of calling the methods matters; the keywords appear in the generated SQL query in the same order.
 ```java
@@ -91,4 +91,33 @@ users.id DESC,
 certificates.id ASC, 
 users.createdAt DESC
 ```
+
+### Group By and Order By on multiple joined entities
+
+As mentioned before, it is possible to put Order By and Group By keywords on the attributes (fields) from different joined entities. The following example shows a simple use:
+
+```java
+//joins
+ConditionsBuilder cb = new ConditionsBuilder();
+ConditionsBuilder builderCerts = cb.join("certificates", JoinType.LEFT);
+
+//select
+SelectionList selectionList = new SelectionList();
+selectionList.avg(cb, "salary");
+
+//group by
+GroupBy groupBy = new GroupBy();
+groupBy
+        .groupBy(cb, "category")
+        .groupBy(builderCerts, "name");
+
+//order by
+OrderBy orderBy = new OrderBy();
+orderBy
+        .asc(cb, "category")
+        .asc(builderCerts, "name");
+```
+
+It is important to remember, that the field(s) specified in `orderBy` have to be contained in the group of the ones previously specified in `groupBy`.
+
 

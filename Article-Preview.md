@@ -1,6 +1,6 @@
 ## Introduction
 
-The article presents a clean and simple way to solve the well-known issue with JVM adding improper time shift to dates, when saving to or reading from a database. This bug occurs when a local machine/server has time zone different than UTC0 set up. The solution differs depending on whether we use JPA Annotations or Hibernate Mapping files (.hbm) to define entities and their relations in the database.
+The article presents a clean and simple way to solve the well-known issue with JVM adding improper time shift to dates, when saving to or reading from a database. This bug occurs when a local machine/server has a time zone different than UTC0 set up. The solution differs depending on whether we use JPA Annotations or Hibernate Mapping files (.hbm) to define entities and their relations in the database.
 
 The project source code including all the fixes and the associated unit tests for them is stored in the repository on github: `https://github.com/montrosesoftware/DbAssist`
 
@@ -10,23 +10,24 @@ The provided unit tests should be treated also as an example of how to use the c
 
 The reason why we face the time zone shift is the fact that `java.util.Date` does not contain any information about the time zone. Therefore JVM by default interprets the dates read from DB as local dates. This means that whatever dates we are trying to read from/write to a DB will be misinterpreted if the local time zone is different than the UTC0.
 
-Let's look at the following examples in order to clarify this issue.
+Let's look at the following examples in order to explain this issue.
 
 ### Entity class
 `User.java`
 ```java
 public class User {
+    
+    private int id;
+    private String name;
+    private Date createdAtUtc;
 
-private int id;
-private String name;
-private Date createdAtUtc;
-
-public User(){}
+    public User() {
+    }
 
     public User(int id, String name, Date createdAtUtc) {
-       this.id = id;
-       this.name = name;
-       this.createdAtUtc = createdAtUtc;
+        this.id = id;
+        this.name = name;
+        this.createdAtUtc = createdAtUtc;
     }
 
     //setters and getters
@@ -78,8 +79,10 @@ transaction.commit();
 session.close();
 factory.close();
 ```
-The records save into DB:
-[Test 1 Result](http://i.imgur.com/FbmouiU.png)
+The records saved into DB:
+
+![Test 1](http://i.imgur.com/FbmouiU.png "Result for Test 1")
+
 
 ### Read a UTC0 date from a DB
 `Test 2`
@@ -91,7 +94,7 @@ Transaction transaction = session.beginTransaction();
 
 //set up the data
 String createdAtUtcStr = "2016-04-24 9:54:23";
-String insertSql = "INSERT INTO hbm.users (id, name, created_at_utc) VALUES ('" + 3 + "', 'testUser', '" + createdAtUtcStr + "')";
+String insertSql = "INSERT INTO hbm.users (id, name, created_at_utc) VALUES ('" + 3 + "', 'Montrose', '" + createdAtUtcStr + "')";
 Query insertQuery = session.createSQLQuery(insertSql);
 insertQuery.executeUpdate();
 session.flush();
@@ -100,12 +103,14 @@ session.flush();
 Query query = session.createSQLQuery("SELECT id, name, created_at_utc FROM hbm.users");
 Object[] list = (Object[]) query.list().get(0);
 System.out.print(Arrays.toString(list));
+//============ Line No 1 ==========
 
 //read using Hibernate
 User user = (User)session.createCriteria(User.class).list().get(0);
 DateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 format.setTimeZone(TimeZone.getTimeZone("GMT"));
 System.out.print(user.getId() + " " + user.getName() + " " + user.getCreatedAtUtc() + " " + format.format(user.getCreatedAtUtc()));
+//============ Line No 2 ==========
 
 session.flush();
 transaction.commit();
@@ -114,9 +119,13 @@ factory.close();
 ```
 Printed result:
 ```
+Line No 1:
 [1, Montrose, 2016-04-24 11:54:23.0]
+
+Line No 2:
 1 Montrose 2016-04-24 11:54:23.0 2016-04-24 09:54:23
 ```
+
 
 ///TODO rewrite below
 The same issue occurs, when we try to simply read from a database. To simulate such a case, we have used a plain SQL query to write data into the DB and then used Hibernate’s `find` method to get these values. Again, since JVM considers the read dates as the local dates and does not apply a proper time zone conversion, what was stored as a UTC0 date inside the DB, now is a local date inside JVM (with the same “raw” value).

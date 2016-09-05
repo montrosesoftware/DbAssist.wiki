@@ -8,10 +8,42 @@ The provided unit tests should be treated also as an example of how to use the c
 ## Explanation of the problem
 
 The reason why we face the time zone shift is the fact that `java.util.Date` does not contain any information about the time zone. Therefore JVM by default interprets the dates read from DB as local dates. This means that whatever dates we are trying to read from/write to a DB will be misinterpreted if the local time zone is different than the UTC0.
-Let's look at the following examples, which hopefully can clarify the issue:
+Let's look at the following examples in order to clarify the this issue.
 
-### Write date into a DB using two methods
+### Entity class
+`User.java`
+```java
+public class User {
 
+private int id;
+private String name;
+private Date createdAtUtc;
+
+public User(){}
+
+public User(int id, String name, Date createdAtUtc) {
+    this.id = id;
+    this.name = name;
+    this.createdAtUtc = createdAtUtc;
+}
+```
+
+### HBM file
+`User.hbm.xml`
+```xml
+<hibernate-mapping>
+    <class name="com.montrosesoftware.User" table="hbm.Users">
+        <id name="id" type="integer">
+            <column name="id" />
+        </id>
+        <property name="name" type="string" length="100" column="name"/>
+        <property name="createdAtUtc" type="com.montrosesoftware.types.UtcDateType" column="created_at_utc"/>
+    </class>
+</hibernate-mapping>
+```
+
+### Write a UTC0 date into a DB using two methods
+`Test 1`
 ```java
 Configuration configuration = new Configuration().configure();
 SessionFactory factory = configuration.buildSessionFactory();
@@ -35,6 +67,38 @@ session.save(user);
 String sql = "INSERT INTO hbm.users (id, name, created_at_utc) VALUES ('2', '" + name + "', '" + createdAtUtcStr + "')";
 Query query = session.createSQLQuery(sql);
 query.executeUpdate();
+
+session.flush();
+transaction.commit();
+session.close();
+factory.close();
+```
+
+### Write a UTC0 date into a DB using native SQL and read using two methods
+`Test 2`
+```java
+Configuration configuration = new Configuration().configure();
+SessionFactory factory = configuration.buildSessionFactory();
+Session session = factory.openSession();
+Transaction transaction = session.beginTransaction();
+
+//prepare date and user to save into DB
+String createdAtUtcStr = "2016-04-24 9:54:23";
+String insertSql = "INSERT INTO hbm.users (id, name, created_at_utc) VALUES ('" + 3 + "', 'testUser', '" + createdAtUtcStr + "')";
+Query insertQuery = session.createSQLQuery(insertSql);
+insertQuery.executeUpdate();
+session.flush();
+
+//read using native SQL
+Query query = session.createSQLQuery("SELECT id, name, created_at_utc FROM hbm.users");
+Object[] list = (Object[]) query.list().get(0);
+System.out.print(Arrays.toString(list));
+
+//read using Hibernate
+User user = (User)session.createCriteria(User.class).list().get(0);
+DateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+format.setTimeZone(TimeZone.getTimeZone("GMT"));
+System.out.print(user.getId() + " " + user.getName() + " " + user.getCreatedAtUtc() + " " + format.format(user.getCreatedAtUtc()));
 
 session.flush();
 transaction.commit();

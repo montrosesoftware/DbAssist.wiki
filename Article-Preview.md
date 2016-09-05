@@ -10,28 +10,40 @@ The provided unit tests should be treated also as an example of how to use the c
 The reason why we face the time zone shift is the fact that `java.util.Date` does not contain any information about the time zone. Therefore JVM by default interprets the dates read from DB as local dates. This means that whatever dates we are trying to read from/write to a DB will be misinterpreted if the local time zone is different than the UTC0.
 Let's look at the following examples, which hopefully can clarify the issue:
 
-### Write data into 
-a poor job at distinguishing local dates from UTC0 time zone dates and converting them one into another, when we work with the DB. In other words, when we are trying to save a specific date to the database using two different approaches, one with plain SQL query and another with Hibernate, the dates actually saved into the database are different. That is because when we create a SQL query, we remember about converting the local date variable into UTC0 time zone. At the same time, Hibernate does not apply a similar conversion and what it saves is an untouched local date, but mistook by the DB as a UTC0 date.
+### Write date into a DB using two methods
 
 ```java
-UserRepository uRepo = getUserRepository();             //Obtain a user repository 
-User userToSave = getExampleUserData();
+Configuration configuration = new Configuration().configure();
+SessionFactory factory = configuration.buildSessionFactory();
+Session session = factory.openSession();
+Transaction transaction = session.beginTransaction();
 
-uRepo.saveAsPlainSQL(userToSave);                       //plain SQL with Local to UTC0
-                                                        //time zone conversion
-userToSave.setId(userToSave.getId()+1);
-uRepo.save(userToSave);                                 //hibernate
+//prepare date
+String createdAtUtcStr = "2016-04-24 9:54:23";
+DateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+format.setTimeZone(TimeZone.getTimeZone("UTC"));
+Date date = format.parse(createdAtUtcStr);
 
-List<Object[]> userObjects = uRepo.getDataByPlainSQL(); //read
-assertEquals(2, userObjects.size());
+//prepare test user to save into DB
+String name = "Montrose";
+User user = new User(1, name, date);
 
-int columnsNumber = userObjects.get(0).length;          //compare column data one by one
-for (int i = 0; i < columnsNumber; i++) {
-    Object[] first = userObjects.get(0);
-    Object[] second = userObjects.get(1);
-    assertEquals(first[i], second[i]);                  //fails for date value
-}
+//save using Hibernate
+session.save(user);
+
+//save using native SQL
+String sql = "INSERT INTO hbm.users (id, name, created_at_utc) VALUES ('2', '" + name + "', '" + createdAtUtcStr + "')";
+Query query = session.createSQLQuery(sql);
+query.executeUpdate();
+
+session.flush();
+transaction.commit();
+session.close();
+factory.close();
 ```
+
+
+///TODO rewrite below
 
 The same issue occurs, when we try to simply read from a database. To simulate such a case, we have used a plain SQL query to write data into the DB and then used Hibernate’s `find` method to get these values. Again, since JVM considers the read dates as the local dates and does not apply a proper time zone conversion, what was stored as a UTC0 date inside the DB, now is a local date inside JVM (with the same “raw” value).
 

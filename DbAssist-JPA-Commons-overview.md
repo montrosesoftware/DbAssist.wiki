@@ -42,6 +42,8 @@ public class UserRepo extends AbstractRepository<User> {
 
 It gives us the possibility to read data from DB using already implemented methods.
 
+## Example methods of `AbstractRepository`
+
 ### `find`
 
 The method takes three arguments:
@@ -148,3 +150,11 @@ tuples.forEach((tuple -> {
 SELECT users.id, users.name FROM users
 WHERE users.id >= 1 AND users.id <= 5
 ```
+
+## Links to more information
+
+### [Building conditions](https://github.com/montrosesoftware/DbAssist/wiki/Building-conditions)
+### [Using aggregate functions](https://github.com/montrosesoftware/DbAssist/wiki/Aggregate-functions)
+### [Grouping and sorting](https://github.com/montrosesoftware/DbAssist/wiki/Grouping-and-specifying-order)
+
+

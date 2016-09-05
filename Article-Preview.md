@@ -138,6 +138,13 @@ At first glance our result seems to be correct. TODO, the values seem to be inco
 ///TODO rewrite below
 
 ## Partial solution
+
+Some Hibernate users propose a quick fix for these issues. Namely, they propose changing globally the time zone of JVM to UTC0. It means that the local dates are equal to UTC0 dates in JVM, so we get rid of the read/write date time shift. 
+
+However, we do not consider this fix as a good programming practice. It requires meddling in the global JVM settings, which generally is not a great idea and may cause additional problems in the other projects. We prefer to keep our fix design more local, so that its application to a single project does not affect the others.
+
+**TODO think about it**
+
 In order to make sure Hibernate does not fail to read/write dates properly, we forced him to treat the date types from SQL as our custom date type, which extends the suitable type from Hibernate. The fix differs a bit depending on whether we use JPA Annotations or Hibernate .hbm files, but the essence of the solution is quite straightforward: we are creating a layer between Hibernate and JVM which overrides the setters and getters of such a type so that the dates are interpreted correctly by JVM.
 
 To illustrate it, let’s look at the following date type class used in .hbm approach fix:
@@ -177,8 +184,8 @@ package com.montrosesoftware.types;
 
 In case of most versions, the fix is a bit too long to include in this short article, but the idea is similar. It involves creating a class overriding the `AbstractSingleColumnStandardBasicType<Date>` abstract class and overriding `getBinder` and `getExtractor` methods so that they apply UTC time zone conversion. The full code for the fix is on project's github.
 
-## Full solution: DbAssist library
-The fixes shown before do not work in one case: when we use Hibernate with Spring Specification class to specify the SQL `WHERE` conditions. The problem is that when we create predicates in a standard way, JPA applies non-converted date values to build SQL query. Therefore we need to separately specify `WHERE` conditions and later inject converted date values into the query using `TypedQuery.setParameter` method. As you can see in the code below, it makes the code quite hard to understand and maintain:
+## Full solution
+The fixes shown before do not work in one case: when we use Hibernate with Spring `Specification` class to specify the SQL `WHERE` conditions. The problem is that when we create predicates in a standard way, Hibernate applies misinterpreted date values to build SQL query. Therefore we need to separately specify `WHERE` conditions and later assign proper date values into the query using `TypedQuery.setParameter` method. As you can see in the code below, it makes the code quite hard to understand and maintain:
 
 Using `Specification`:
 ```java
@@ -199,7 +206,7 @@ typedQuery.setParameter(paramName, utcDate);
 List<User> results = typedQuery.getResultList();
 ```
 
-In order to make our solution complete, we introduced DbAssist library with the classes `ConditionsBuilder` and `AbstractRepository`, which allow us to easily create complex logical combinations of conditions and at the same time handle necessary time zone conversions.
+In order to make our solution complete, we introduced `DbAssist-jpa-commons` library with the classes `ConditionsBuilder` and `AbstractRepository`, which allow us to easily create complex logical combinations of conditions and at the same time handle necessary time zone conversions.
 
 Using our `ConditionsBuilder`:
 ```java
@@ -211,11 +218,9 @@ List<User> results = uRepo.find(conditionsBuilder);
 ```
 
 ## Summary
-The article presents our approach to fix popular JVM date shift issue and also introduces our custom conditions library, which allows us to easily apply very complex hierarchical conditions on the query. It handles all the necessary time zone conversions between JVM and DB automatically, so there is no need to do it manually. In addition, the whole library is open source and offers much easier way to control the conditions we want to put on the query, including the whole logical hierarchies of conditions even for joined entities. 
+The article presents our approach to fix popular JVM date shift issue and also introduces our custom conditions library, which allows us to easily apply complex conditions on the query. It handles all the necessary time zone handling between JVM and DB automatically, so there is no need to do it manually. In addition, the whole library is open source and offers much easier way to control the conditions we want to put on the query.
 
-The full code with usage examples can be found on our github. If you want just to install the fix, add the following dependency to your .pom file (refer to Supported versions section to use the correct `artifactId`):
-
-### For JPA Annotations:
+The full code with usage examples can be found on our github. If you just want to install the fix, add the following dependency to your `pom` file (refer to the table below to pick a correct version).
 
 ```xml
 <dependency>
@@ -225,17 +230,7 @@ The full code with usage examples can be found on our github. If you want just t
 </dependency>
 ```
 
-### For HBM files:
-
-```xml
-<dependency>
-    <groupId>com.montrosesoftware</groupId>
-    <artifactId>DbAssist-hbm-3.6.10</artifactId>
-    <version>1.0-RELEASE</version>
-</dependency>
-```
-
-More examples and a tutorial for DbAssist library can be found on a github Wiki page.
+More examples and a tutorial for DbAssist library can be found on a github [Wiki page](https://github.com/montrosesoftware/DbAssist/wiki).
 
 ## Supported versions
 

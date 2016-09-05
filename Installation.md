@@ -88,7 +88,7 @@ Installation can be done by changing the `.jar` name to `sqljdbc4-4.0.jar` and i
 
 #### Configuring the database for a different database engine
 
-If you would like to use a different database engine please include its JDBC driver dependency in the following project: `DbAssist-test-commons`.
+If you would like to use a different database engine please include its JDBC driver dependency in the project `DbAssist-test-commons`.
 
 Then update the following files:
 * `DbAssist-test-commons\src\main\resources\liquibase.properties` (for creating schemas and tables)

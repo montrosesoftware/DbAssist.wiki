@@ -1,2 +1,2 @@
 ### Contact information
-Email: [dbassist@montrosesoftware.com](dbassist@montrosesoftware.com)
+Email: dbassist@montrosesoftware.com

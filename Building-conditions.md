@@ -113,19 +113,19 @@ ConditionsBuilder builderProvider = builderCerts.join("provider", JoinType.LEFT)
 ConditionsBuilder builderCountry = builderProvider.join("country", JoinType.LEFT);
 
 //create conditions
-Condition conUserIdGreaterThanOrEqual = cb.greaterThanOrEqualTo("id", 0);
-Condition conUserIdLessThan = cb.lessThan("id", 15);
-Condition conCertIdLessThan = builderCerts.lessThan("id", 5);
-Condition conCertIdGreaterThanOrEqual = builderCerts.greaterThanOrEqualTo("id", 0);
-Condition conProvName = builderProvider.equal("name", "Provider 1");
-Condition conCountryName = builderCountry.equal("name", "USA");
+Condition c1 = cb.greaterThanOrEqualTo("id", 0);
+Condition c2 = cb.lessThan("id", 15);
+Condition c3 = builderCerts.lessThan("id", 5);
+Condition c4 = builderCerts.greaterThanOrEqualTo("id", 0);
+Condition c5 = builderProvider.equal("name", "Provider 1");
+Condition c6 = builderCountry.equal("name", "USA");
 
 //create complex logical expression
 Condition hc = or(
-        and(conUserIdGreaterThanOrEqual, conUserIdLessThan),
+        and(c1, c2),
         or(
-                and(conCertIdGreaterThanOrEqual, conCertIdLessThan),
-                or(conProvName, conCountryName)
+                and(c4, c3),
+                or(c5, c6)
         )
 );
 
@@ -134,7 +134,7 @@ cb.apply(hc);
 List<User> users = uRepo.find(cb);
 ```
 
-It is important to remember that when creating complex logical expression using static .or(...) and .and(...) methods, they are not instantly applied on the root `ConditionsBuilder`. By root builder, we mean the one, which will be the argument passed to the repository's `find(...)` method. The library is handling it in a deferred manner, so that we can first prepare the desired logical hierarchy of conditions and then, once we want to actually use them, we call the `apply` method on the root `ConditionsBuilder`.
+It is important to remember that when creating complex logical expression using static .or(...) and .and(...) methods, they are not instantly applied on the root `ConditionsBuilder`. By root builder, we mean the one, which will be the argument passed to the repository's `find` method. The library is handling it in a deferred manner, so that we can first prepare the desired logical hierarchy of conditions and then, once we want to actually use them, we call the `apply` method on the root `ConditionsBuilder`.
 It is also worth mentioning that the individual conditions (leafs) keep track of the entities they belong to by themselves, so we do not have to worry about it.
 
 Result:

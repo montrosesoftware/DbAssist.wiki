@@ -83,8 +83,9 @@ Also, the unit tests in `DbAssist` project use the external DB to test its funct
 
 #### Installation of SQL JDBC driver
 
-Install Microsoft JDBC Driver 4.0 from the link `https://www.microsoft.com/en-us/download/details.aspx?id=11774`
-Installation can be done by changing the `.jar` name to `sqljdbc4-4.0.jar` and installing that jar into Maven local repository `\.m2\repository\com\microsoft\sqlserver\sqljdbc4\4.0\`
+Install Microsoft JDBC Driver 4.0 from the link `https://www.microsoft.com/en-us/download/details.aspx?id=11774`.
+
+Installation can be done by changing the `jar` file name to `sqljdbc4-4.0.jar` and installing it into Maven local repository `\.m2\repository\com\microsoft\sqlserver\sqljdbc4\4.0\`
 
 #### Configuring the database for a different database engine
 

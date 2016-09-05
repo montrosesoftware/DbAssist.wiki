@@ -6,7 +6,7 @@ The provided unit testing should be also treated as an example of how to use the
 
 ## Installation of the fix
 
-### Add dependency
+### Add the dependency
 
 In order to fix the issue with date shift, you need to determine first if you want to use JPA annotations or .hbm files to map your entities. Depending on your choice, add the following dependency to your project's pom file and pick the correct version from the table below.
 
@@ -40,7 +40,7 @@ You do **not** modify the `java.util.Date` type of dates fields in your entity c
 
 `ExampleEntity.hbm.xml`
 ```xml
-<property name="createdAt" **type="com.montrosesoftware.types.UtcDateType"** column="created_at"/>
+<property name="createdAt" type="com.montrosesoftware.types.UtcDateType" column="created_at"/>
 ```
 
 `ExampleEntity.java` (not modified)
@@ -61,7 +61,7 @@ In case of JPA Annotations, the fix works instantly after adding the correct fix
 
 The exception is when we are using Hibernate's `Specification` class to specify `WHERE` conditions. In order to fix it we have two options:
 
-##### 1. Using named parameters
+##### A. Using named parameters
 
 The following code shows how to use `Specification` to add `WHERE` conditions with use of named parameters. The commented out part shows the standard way to use it. As mentioned before, the standard way would fail and add improper time shift to `utcDate`:
 
@@ -86,7 +86,7 @@ List<User> results = typedQuery.getResultList();
 ```
 Unfortunately, using such a fix makes the code less readable and more difficult to maintain. Therefore we recommend using the next option.
 
-##### 2. Using `DbAssist-jpa-commons` library to create conditions and read data from DB.
+##### B. Using `DbAssist-jpa-commons` library to create conditions and read data from DB.
 
 The following code snippet shows how `DbAssist-jpa-commons` allows us to create complex conditions and fix date shift issue in an easy way:
 

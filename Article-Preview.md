@@ -100,7 +100,7 @@ To instruct Hibernate to use this type, we use the following line inside the ent
 
 `User.hbm.xml`
 ```xml
-<property name="createdAt" type="com.montrosesoftware.hbm.UtcDateType" column="created_at"/>
+<property name="createdAt" type="com.montrosesoftware.types.UtcDateType" column="created_at"/>
 ```
 
 In case of JPA annotations, we use a different date type class, because we override the different methods. Also, we use `@TypeDef` annotations to map standard date types into our custom ones:
@@ -110,6 +110,8 @@ In case of JPA annotations, we use a different date type class, because we overr
 @TypeDef(name = "UtcDateType", defaultForType = Date.class, typeClass = UtcDateType.class),
 package com.montrosesoftware.types;
 ```
+
+In case of most versions, the fix is a bit too long to include in this short article, but the idea is similar. It involves creating a class overriding the `AbstractSingleColumnStandardBasicType<Date>` abstract class and overriding the `getBinder` and `getExtractor` methods so that they apply UTC time zone conversion. The full code for the fix is on project's github.
 
 ## Full solution: DbAssist library
 The fixes shown before do not work in one case: when we use Hibernate with Spring Specification class to specify the SQL `WHERE` conditions. The problem is that when we create predicates in a standard way, JPA applies non-converted date values to build SQL query. Therefore we need to separately specify `WHERE` conditions and later inject converted date values into the query using `TypedQuery.setParameter` method. As you can see in the code below, it makes the code quite hard to understand and maintain:

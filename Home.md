@@ -98,7 +98,7 @@ cb.apply(or(conA, conB));
 List<User> results = uRepo.find(cb);
 ```
 
-More information how to use `ConditionsBuilder` and other classes from the library is presentend in the links below.
+More information how to use `ConditionsBuilder` and other classes from the library is presented in the links below.
 
 ## Links to more information
 

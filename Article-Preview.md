@@ -8,6 +8,7 @@ The provided unit tests should be treated also as an example of how to use the c
 ## Explanation of the problem
 
 The reason why we face the time zone shift is the fact that `java.util.Date` does not contain any information about the time zone. Therefore JVM by default interprets the dates read from DB as local dates. This means that whatever dates we are trying to read from/write to a DB will be misinterpreted if the local time zone is different than the UTC0.
+
 Let's look at the following examples in order to clarify the this issue.
 
 ### Entity class

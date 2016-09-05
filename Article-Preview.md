@@ -7,7 +7,11 @@ The provided unit tests should be treated also as an example of how to use the c
 
 ## Explanation of the problem
 
-The reason why we face the time zone shift is the fact that JVM does a poor job at distinguishing local dates from UTC0 time zone dates and converting them one into another, when we work with the DB. In other words, when we are trying to save a specific date to the database using two different approaches, one with plain SQL query and another with Hibernate, the dates actually saved into the database are different. That is because when we create a SQL query, we remember about converting the local date variable into UTC0 time zone. At the same time, Hibernate does not apply a similar conversion and what it saves is an untouched local date, but mistook by the DB as a UTC0 date.
+The reason why we face the timezone shift is the fact that `java.util.Date` does not contain any information about the time zone. Therefore JVM by default interprets the dates read from DB as local timezone dates. This means that whatever dates we are trying to read from/write to a DB, will be misinterpreted if the local time zone is different than the UTC0 time zone.
+Let's look at the following examples, which hopefully can clarify the issue:
+
+
+a poor job at distinguishing local dates from UTC0 time zone dates and converting them one into another, when we work with the DB. In other words, when we are trying to save a specific date to the database using two different approaches, one with plain SQL query and another with Hibernate, the dates actually saved into the database are different. That is because when we create a SQL query, we remember about converting the local date variable into UTC0 time zone. At the same time, Hibernate does not apply a similar conversion and what it saves is an untouched local date, but mistook by the DB as a UTC0 date.
 
 ```java
 UserRepository uRepo = getUserRepository();             //Obtain a user repository 

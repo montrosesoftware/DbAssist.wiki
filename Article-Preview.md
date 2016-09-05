@@ -133,14 +133,12 @@ Printed result:
 1 Montrose 2016-04-24 11:54:23.0 2016-04-24 09:54:23
 ```
 
-At first glance our result seems to be correct. TODO ?
+At first glance our result seems to be correct. TODO, the values seem to be incorrect!
 
 ///TODO rewrite below
-The same issue occurs, when we try to simply read from a database. To simulate such a case, we have used a plain SQL query to write data into the DB and then used Hibernate’s `find` method to get these values. Again, since JVM considers the read dates as the local dates and does not apply a proper time zone conversion, what was stored as a UTC0 date inside the DB, now is a local date inside JVM (with the same “raw” value).
-
 
 ## Partial solution
-In order to make sure Hibernate does not fail to read/write dates properly, we forced him to treat the date types from SQL as our custom date type, which extends the suitable type from Hibernate. The fix differs a bit depending on whether we use JPA Annotations or Hibernate .hbm files, but the essence of the solution is quite straightforward: we override the setters and getters of such a type so that it applies the aforementioned UTC/Local or Local/UTC conversion.
+In order to make sure Hibernate does not fail to read/write dates properly, we forced him to treat the date types from SQL as our custom date type, which extends the suitable type from Hibernate. The fix differs a bit depending on whether we use JPA Annotations or Hibernate .hbm files, but the essence of the solution is quite straightforward: we are creating a layer between Hibernate and JVM which overrides the setters and getters of such a type so that the dates are interpreted correctly by JVM.
 
 To illustrate it, let’s look at the following date type class used in .hbm approach fix:
 

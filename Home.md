@@ -8,9 +8,7 @@ The provided unit testing should be also treated as an example of how to use the
 
 ### Add dependency
 
-In order to fix the issue with date shift, you need to determine first if you want to use JPA annotations or .hbm files. Depending on your choice, use one of the following:
-
-#### For JPA Annotations:
+In order to fix the issue with date shift, you need to determine first if you want to use JPA annotations or .hbm files to map your entities. Depending on your choice, add the following dependency to your project's pom file and pick the correct version from the table below.
 
 ```xml
 <dependency>
@@ -20,18 +18,7 @@ In order to fix the issue with date shift, you need to determine first if you wa
 </dependency>
 ```
 
-#### For HBM files:
-
-```xml
-<dependency>
-    <groupId>com.montrosesoftware</groupId>
-    <artifactId>DbAssist-hbm-3.6.10</artifactId>
-    <version>1.0-RELEASE</version>
-</dependency>
-```
-
-
-The list of supported Hibernate versions and their fix counterparts is in the table below:
+The supported Hibernate versions and their fix counterparts are in the table below:
 
 | Hibernate version | HBM                  | JPA    |
 | :---------------- |:--------------------:| :-----:|
@@ -43,9 +30,80 @@ The list of supported Hibernate versions and their fix counterparts is in the ta
 | 5.1.1.Final       | `DbAssist-5.1.1`     | `DbAssist-5.1.1` |
 | 5.2.2.Final       | `DbAssist-5.2.2`     | `DbAssist-5.2.2` |
 
+### Apply the fix
 
-### [Library installation](https://github.com/montrosesoftware/DbAssist/wiki/Building-the-project-from-the-source-code)
-### [Abstract Repository overview](https://github.com/montrosesoftware/DbAssist/wiki/AbstractRepository-overview)
+The fix is slightly different for both entity mapping methods:
+
+#### For HBM case:
+
+You do **not** modify the `java.util.Date` type of dates fields in your entity class. However, you need to change the way how they are mapped in the `.hbm` file of your entities. You can do it by using our custom type, `UtcDateType`:
+
+`ExampleEntity.hbm.xml`
+```xml
+<property name="createdAt" **type="com.montrosesoftware.types.UtcDateType"** column="created_at"/>
+```
+
+`ExampleEntity.java` (not modified)
+```java
+public class ExampleEntity {
+
+    private int id;
+    private String name;
+    private Date createdAt;
+   
+    //setters and getters
+}
+```
+
+#### For JPA case:
+
+In case of JPA Annotations, the fix works instantly after adding the correct fix dependency.
+
+The exception is when we are using Hibernate's `Specification` class to specify `WHERE` conditions. In order to fix it we have two options:
+
+##### 1. Using named parameters
+
+The following code shows how to use `Specification` to add `WHERE` conditions with use of named parameters. The commented out part shows the standard way to use it. As mentioned before, the standard way would fail and add improper time shift to `utcDate`:
+
+```java
+CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+CriteriaQuery<User> criteriaQuery = criteriaBuilder.createQuery(User.class);
+Root<User> userRoot = criteriaQuery.from(User.class);
+
+//Specification<User> specs = (root, query, cb) ->
+//        cb.equal(root.get("createdAt"), utcDate);
+String paramName = "pn";
+Specification<User> specs = (root, query, cb) ->
+          cb.equal(root.get("createdAt"), cb.parameter(Date.class, paramName));
+
+Predicate predicate = specs.toPredicate(userRoot, criteriaQuery, criteriaBuilder);
+criteriaQuery.where(predicate);
+
+//TypedQuery<User> typedQuery = entityManager.createQuery(criteriaQuery);
+typedQuery.setParameter(paramName, utcDate);
+
+List<User> results = typedQuery.getResultList();
+```
+Unfortunately, using such a fix makes the code less readable and more difficult to maintain. Therefore we recommend using the next option.
+
+##### 2. Using `DbAssist-jpa-commons` library to create conditions and read data from DB.
+
+The following code snippet shows how `DbAssist-jpa-commons` allows us to create complex conditions and fix date shift issue in an easy way:
+
+```java
+ConditionsBuilder cb = new ConditionsBuilder();
+Condition conA = cb.equal("createdAt", utcDateA);
+Condition conB = cb.equal("createdAt", utcDateB);
+cb.apply(or(conA, conB));
+List<User> results = uRepo.find(cb);
+```
+
+More information how to use `ConditionsBuilder` and other classes from the library is presentend in the links below.
+
+## Links to more information
+
+### [Building library](https://github.com/montrosesoftware/DbAssist/wiki/Building-the-project-from-the-source-code)
+### [`DbAssist-jpa-commons` overview](https://github.com/montrosesoftware/DbAssist/wiki/DbAssist-JPA-Commons-overview)
 ### [Building conditions](https://github.com/montrosesoftware/DbAssist/wiki/Building-conditions)
 ### [Using aggregate functions](https://github.com/montrosesoftware/DbAssist/wiki/Aggregate-functions)
 ### [Grouping and sorting](https://github.com/montrosesoftware/DbAssist/wiki/Grouping-and-specifying-order)

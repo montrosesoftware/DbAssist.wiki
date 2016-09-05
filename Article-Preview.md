@@ -38,7 +38,7 @@ public User(int id, String name, Date createdAtUtc) {
             <column name="id" />
         </id>
         <property name="name" type="string" length="100" column="name"/>
-        <property name="createdAtUtc" type="com.montrosesoftware.types.UtcDateType" column="created_at_utc"/>
+        <property name="createdAtUtc" type="timestamp" column="created_at_utc"/>
     </class>
 </hibernate-mapping>
 ```

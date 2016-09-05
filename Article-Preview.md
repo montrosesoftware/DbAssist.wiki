@@ -60,11 +60,11 @@ Transaction transaction = session.beginTransaction();
 String createdAtUtcStr = "2016-04-24 9:54:23";
 DateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 format.setTimeZone(TimeZone.getTimeZone("UTC"));
-Date dateUtc = format.parse(createdAtUtcStr);
+Date dateLocal = format.parse(createdAtUtcStr);
 
 //prepare test user to save into DB
 String name = "Montrose";
-User user = new User(1, name, dateUtc);
+User user = new User(1, name, dateLocal);
 
 //save using Hibernate
 session.save(user);
@@ -81,8 +81,9 @@ factory.close();
 ```
 The records saved into DB:
 
-![Test 1](http://i.imgur.com/FbmouiU.png "Result for Test 1")
+![Test 1](http://i.imgur.com/23b35L9.png "Result for Test 1")
 
+As we can see, the same dates saved 
 
 ### Read a UTC0 date from a DB
 `Test 2`

@@ -5,33 +5,6 @@ The project including both fixes and the unit tests for them is stored in the re
 
 The provided unit tests should be treated also as an example of how to use the classes provided with DbAssist library. In order to run the unit tests you need to set up a database, so that the Liquibase plugin used in `DbAssist-test-commons` project could create necessary schemas and tables. Full instruction how to install the project is available on the github Wiki page.
 
-## Supported versions
-
-### Hibernate
-
-The list of supported Hibernate versions and their fix counterparts is in the table below:
-
-| Hibernate version | HBM                  | JPA    |
-| :---------------- |:--------------------:| :-----:|
-| 3.3.2.GA          | `DbAssist-hbm-3.3.2` | N/A |
-| 3.6.10.Final      | `DbAssist-hbm-3.6.10`| N/A |
-| 4.2.21.Final      | `DbAssist-4.2.21`    | `DbAssist-4.2.21`|
-| 4.3.11.Final      | `DbAssist-4.3.11`    | `DbAssist-4.3.11`|
-| 5.0.10.Final      | `DbAssist-5.0.10`    | `DbAssist-5.0.10`|
-| 5.1.1.Final       | `DbAssist-5.1.1`     | `DbAssist-5.1.1` |
-| 5.2.2.Final       | `DbAssist-5.2.2`     | `DbAssist-5.2.2` |
-
-### Spring Boot
-
-`1.2.2.RELEASE`
-`1.4.0.RELEASE`
-
-### JDBC SQL Driver
-
-`4.0`
-`4.1`
-`4.2`
-
 ## Explanation of the problem
 
 The reason why we face the time zone shift is the fact that JVM does a poor job at distinguishing local dates from UTC0 time zone dates and converting them one into another, when we work with the DB. In other words, when we are trying to save a specific date to the database using two different approaches, one with plain SQL query and another with Hibernate, the dates actually saved into the database are different. That is because when we create a SQL query, we remember about converting the local date variable into UTC0 time zone. At the same time, Hibernate does not apply a similar conversion and what it saves is an untouched local date, but mistook by the DB as a UTC0 date.
@@ -173,3 +146,29 @@ The full code with usage examples can be found on our github. If you want just t
 
 More examples and a tutorial for DbAssist library can be found on a github Wiki page.
 
+## Supported versions
+
+### Hibernate
+
+The list of supported Hibernate versions and their fix counterparts is in the table below:
+
+| Hibernate version | HBM                  | JPA    |
+| :---------------- |:--------------------:| :-----:|
+| 3.3.2.GA          | `DbAssist-hbm-3.3.2` | N/A |
+| 3.6.10.Final      | `DbAssist-hbm-3.6.10`| N/A |
+| 4.2.21.Final      | `DbAssist-4.2.21`    | `DbAssist-4.2.21`|
+| 4.3.11.Final      | `DbAssist-4.3.11`    | `DbAssist-4.3.11`|
+| 5.0.10.Final      | `DbAssist-5.0.10`    | `DbAssist-5.0.10`|
+| 5.1.1.Final       | `DbAssist-5.1.1`     | `DbAssist-5.1.1` |
+| 5.2.2.Final       | `DbAssist-5.2.2`     | `DbAssist-5.2.2` |
+
+### Spring Boot
+
+`1.2.2.RELEASE`
+`1.4.0.RELEASE`
+
+### JDBC SQL Driver
+
+`4.0`
+`4.1`
+`4.2`

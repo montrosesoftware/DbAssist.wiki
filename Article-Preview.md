@@ -133,6 +133,7 @@ Printed result:
 1 Montrose 2016-04-24 11:54:23.0 2016-04-24 09:54:23
 ```
 
+At first glance our result seems to be correct. TODO ?
 
 ///TODO rewrite below
 The same issue occurs, when we try to simply read from a database. To simulate such a case, we have used a plain SQL query to write data into the DB and then used Hibernate’s `find` method to get these values. Again, since JVM considers the read dates as the local dates and does not apply a proper time zone conversion, what was stored as a UTC0 date inside the DB, now is a local date inside JVM (with the same “raw” value).

@@ -85,6 +85,7 @@ The records saved into DB:
 ![Test 1](http://i.imgur.com/23b35L9.png "Result for Test 1")
 
 As we can see, we are trying to save 9:54 UTC0 date into a DB. Since our location is in UTC+2 time zone, the local time of such a date is 11:54 UTC+2. However, as the first line of the result indicates, when we save it to the DB using Hibernate, the DB interprets the date as it is (11:54). From the point of view of DB, we just saved a 11:54 UTC0 date, which of course is not a correct result. 
+
 This is why even though we wanted to save the same dates into the DB, we ended up with two different ones.
 
 ### Read a UTC0 date from a DB

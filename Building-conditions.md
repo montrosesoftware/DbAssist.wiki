@@ -1,6 +1,6 @@
 ### Building complex conditions on query
 
-To add a single condition you have to create a new ConditionsBuilder instance, and use it to apply the a Condition returned by one of the following methods (similar to ones in JPA’s CriteriaBuilder):
+To add a single condition you have to create a new `ConditionsBuilder` instance, and use it to apply the a `Condition` returned by one of the following methods (similar to ones in JPA’s `CriteriaBuilder`):
 
 * `equal`
 * `greaterThan`
@@ -20,7 +20,7 @@ There are also additional helper methods used to create more complex conditions:
 * `inRangeCondition`
 * `inRangeExclusiveCondition`
 
-For example, to get a list of users on condition that the value of its field id is less than 15, you can use the following lines:
+For example, to get a list of users on condition that the value of its field `id` is less than 15, you can use the following lines:
 
 ```java
 ConditionsBuilder cb = new ConditionsBuilder();
@@ -121,7 +121,8 @@ Condition c5 = builderProvider.equal("name", "Provider 1");
 Condition c6 = builderCountry.equal("name", "USA");
 
 //create complex logical expression
-Condition hc = or(
+Condition hc = 
+or(
         and(c1, c2),
         or(
                 and(c4, c3),
@@ -134,7 +135,7 @@ cb.apply(hc);
 List<User> users = uRepo.find(cb);
 ```
 
-It is important to remember that when creating complex logical expression using static .or(...) and .and(...) methods, they are not instantly applied on the root `ConditionsBuilder`. By root builder, we mean the one, which will be the argument passed to the repository's `find` method. The library is handling it in a deferred manner, so that we can first prepare the desired logical hierarchy of conditions and then, once we want to actually use them, we call the `apply` method on the root `ConditionsBuilder`.
+It is important to remember that when creating complex logical expression using static `or` and `and` methods, they are not instantly applied on the root `ConditionsBuilder`. By root builder, we mean the one, which will be the argument passed to the repository's `find` method. The library is handling it in a deferred manner, so that we can first prepare the desired logical hierarchy of conditions and then, once we want to actually use them, we call the `apply` method on the root `ConditionsBuilder`.
 It is also worth mentioning that the individual conditions (leafs) keep track of the entities they belong to by themselves, so we do not have to worry about it.
 
 Result:

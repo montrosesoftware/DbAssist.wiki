@@ -3,7 +3,7 @@
 The article presents a clean and simple way to solve the well-known issue with JVM adding improper time shift to dates, when saving to or reading from a database. This bug occurs when a local machine/server has time zone different than UTC0 set up. The solution differs depending on whether we use JPA Annotations or Hibernate Mapping files (.hbm) to define entities and their relations in the database.
 The project including both fixes and the unit tests for them is stored in the repository on github: `https://github.com/montrosesoftware/DbAssist`
 
-The provided unit tests should be treated also as an example of how to use the classes provided with DbAssist library. In order to run the unit tests you need to set up a database, so that the [Liquibase](www.liquibase.org) plugin used in `DbAssist-test-commons` project could create necessary schemas and tables. Full instruction how to install the project is available on the github Wiki page.
+The provided unit tests should be treated also as an example of how to use the classes provided with DbAssist library. In order to run the unit tests you need to set up a database, so that the Liquibase plugin used in `DbAssist-test-commons` project could create necessary schemas and tables. Full instruction how to install the project is available on the github Wiki page.
 
 ## Supported versions
 

@@ -79,30 +79,25 @@ Specify which tests to run for either JPA or HBM case by adding or removing `<pa
 
 Before starting building, add `mvn` to the `PATH` environmental variable and also set up the database, as explained in the next section.
 
+Also, the unit tests in `DbAssist` project use the external DB to test its functionality. Therefore you have to set it up before running them.
+
 #### Installation of SQL JDBC driver
 
-Install Microsoft JDBC Driver 4.0 from link `https://www.microsoft.com/en-us/download/details.aspx?id=11774`
-Installation can be done by changing the `.jar` name to `sqljdbc4-4.0.jar` and install that jar into Maven local repository `\.m2\repository\com\microsoft\sqlserver\sqljdbc4\4.0\`
+Install Microsoft JDBC Driver 4.0 from the link `https://www.microsoft.com/en-us/download/details.aspx?id=11774`
+Installation can be done by changing the `.jar` name to `sqljdbc4-4.0.jar` and installing that jar into Maven local repository `\.m2\repository\com\microsoft\sqlserver\sqljdbc4\4.0\`
 
+#### Configuring the database for a different database engine
 
-/////TO BE FINISHED !!!!
-If you would like to use a different database engine please include it's JDBC driver dependency in the following project: 
-* 'DbAssist-test-commons
+If you would like to use a different database engine please include its JDBC driver dependency in the following project: `DbAssist-test-commons`.
 
 Then update the following files:
 * `DbAssist-test-commons\src\main\resources\liquibase.properties` (for creating schemas and tables)
 * `DbAssist-hbm-tester\src\main\resources\hibernate.cfg.xml` (for HBM test cases)
 * `DbAssist-jpa-tester\src\test\resources\config\application.properties` (for Spring settings in JPA testers)
 
-Then update 
 #### Configuring the database for unit tests
 
-The unit tests in DbAssist use the external DB to test its functionality.
-
-You need to set up the connection settings and credentials used to connect to your DB in following files:
-* `DbAssist-test-commons\src\main\resources\liquibase.properties` (for creating schemas and tables)
-* `DbAssist-hbm-tester\src\main\resources\hibernate.cfg.xml` (for HBM test cases)
-* `DbAssist-jpa-tester\src\test\resources\config\application.properties` (for Spring settings in JPA testers)
+The same files need to be updated if you want to use Microsoft SQL JDBC driver, but with different credentials and settings of the DB.
 
 ### Testing the project for only one version
 

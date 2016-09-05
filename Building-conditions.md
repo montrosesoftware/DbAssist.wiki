@@ -50,7 +50,7 @@ Result:
 ... WHERE user.id < 15 AND user.name = 'Mont'
 ```
 
-As mentioned before, there is a way to combine many conditions in more complex expression using logical AND and OR operators, which are a part of ConditionsBuilder API.
+As mentioned before, there is a way to combine many conditions in more complex expression using logical AND and OR operators, which are a part of `ConditionsBuilder` API.
 
 ```java
 ConditionsBuilder cb = new ConditionsBuilder();
@@ -78,7 +78,7 @@ Result:
 
 ### Building complex conditions on JOIN query
 
-If we want to create a query with conditions on different entities, we first need to join proper entities using ConditionsBuilder API (similarly as in JPA):
+If we want to create a query with conditions on different entities, we first need to join proper entities using `ConditionsBuilder` API (similarly as in JPA):
 
 ```java
 ConditionsBuilder builderUsers = new ConditionsBuilder();

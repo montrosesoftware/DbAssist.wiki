@@ -189,7 +189,7 @@ In case of JPA annotations, we use a different date type class, because we overr
 package com.montrosesoftware.types;
 ```
 
-That being said, in order to actually apply the fix in case of JPA Annotations, all you have to do is to add Maven dependency to the fix (see Summary).
+That being said, in order to actually apply the fix in case of JPA Annotations, all you have to do is to add Maven dependency to the fix (see [link](https://github.com/montrosesoftware/DbAssist/wiki)).
 
 In case of most versions, the fix is a bit too long to include in this short article, but the idea is similar. It involves creating a class overriding the `AbstractSingleColumnStandardBasicType<Date>` abstract class and overriding `getBinder` and `getExtractor` methods so that Hibernates treats dates as UTC. The full code for the fix is on project's github.
 
@@ -234,17 +234,9 @@ List<User> results = uRepo.find(conditionsBuilder);
 ## Summary
 The article presents our approach to fix popular JVM time shift issue and also introduces our custom conditions library, which allows us to easily apply complex conditions on the query. It handles all the necessary time zone handling between JVM and DB automatically, so there is no need to do it manually. In addition, the whole library is open source and offers much easier way to control the conditions we want to put on the query.
 
-The full code with usage examples can be found on our github. If you just want to install the fix, add the following dependency to your `pom` file (refer to the table below to pick a correct version).
+The full code with usage examples can be found on our [github](https://github.com/montrosesoftware/DbAssist). If you just want to install the fix, follow the instructions on [Wiki Homepage](https://github.com/montrosesoftware/DbAssist/wiki)
 
-```xml
-<dependency>
-    <groupId>com.montrosesoftware</groupId>
-    <artifactId>DbAssist-5.2.2</artifactId>
-    <version>1.0-RELEASE</version>
-</dependency>
-```
-
-More examples and a tutorial for DbAssist library can be found on a github [Wiki page](https://github.com/montrosesoftware/DbAssist/wiki).
+More examples and a tutorial for DbAssist library can also be found on a [Github Wiki(https://github.com/montrosesoftware/DbAssist/wiki).
 
 ## Supported versions
 

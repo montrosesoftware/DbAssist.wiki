@@ -22,7 +22,7 @@ DbAssistBuilder (root)
     
 ```
 
-The project `DbAssist-test-commons` contains the shared code between two fixes (for annotations and .hbm files) and also uses [Liquibase](http://www.liquibase.org/) plugin to automatically setup the SQL test database with proper tables and fields, so that the unit tests can be run.
+The project `DbAssist-test-commons` contains the shared code between two tests projects (annotations and .hbm testers) and also uses [Liquibase](http://www.liquibase.org/) plugin to automatically setup the SQL test database with proper tables and fields, so that the unit tests can be run.
 
 ## Step-by-step instruction
 

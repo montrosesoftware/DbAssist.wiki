@@ -236,7 +236,7 @@ The article presents our approach to fix popular JVM time shift issue and also i
 
 The full code with usage examples can be found on our [github](https://github.com/montrosesoftware/DbAssist). If you just want to install the fix, follow the instructions on [Wiki Homepage](https://github.com/montrosesoftware/DbAssist/wiki)
 
-More examples and a tutorial for DbAssist library can also be found on a [Github Wiki(https://github.com/montrosesoftware/DbAssist/wiki).
+More examples and a tutorial for DbAssist library can also be found on a [github wiki](https://github.com/montrosesoftware/DbAssist/wiki).
 
 ## Supported versions
 
@@ -264,7 +264,6 @@ The list of supported Hibernate versions and their fix counterparts is in the ta
 `4.0`
 `4.1`
 `4.2`
-
 
 ## Alternative approaches
 

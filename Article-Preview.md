@@ -4,7 +4,7 @@ The article presents a clean and simple way to solve the well-known issue with J
 
 The project source code including all the fixes and the associated unit tests for them is stored in the repository on github: `https://github.com/montrosesoftware/DbAssist`
 
-The provided unit tests should be treated also as an example of how to use the classes provided with DbAssist library.
+The provided unit tests should be treated also as an example of how to use the classes provided with `DbAssist-jpa-commons` library.
 
 ## Explanation of the problem
 

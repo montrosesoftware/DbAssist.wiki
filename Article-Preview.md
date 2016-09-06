@@ -152,7 +152,7 @@ There are a couple of alternative approaches that you could use to fix the time 
 
 ### Using `varchar`
 
-One solution, commonly mentioned on StackOverflow ...
+One solution, commonly mentioned on for example StackOverflow, involves storing the dates inside the DB as `varchar`. 
 
 ### Setting the default timezone
 
@@ -162,9 +162,21 @@ However, we do not consider this fix as a good programming practice. It requires
 
 ### Setting up JDBC time zone
 
+Some DB engines (e.g. MySQL) allow us to pass a specific time zone to a JDBC driver in order to force it to automatically perform time shift conversions.
+
 ### Annotations inside entity
 
-### Using hibernate-8java for Hibernate 5 and Java 8
+This approach is very similar to ours and can be achieved by creating a custom UTC date type and annotating each `Date` field in the entity classes with the following code:
+```java
+@org.hibernate.annotations.Type(CustomUtcDateType)
+```
+The disadvantage of this approach is that we have to modify each entity class so that it maps all `Date` fields.
+
+### Using `hibernate-8java` for Hibernate 5 and Java 8
+
+If working with Hibernate 5 and Java 8, it is possible to use the `hibernate-8java` Maven dependency which provides the mapping between the standard SQL Date/Time and the supported Java 8 Date/Time classes.
+
+For more details refer to [link](https://docs.jboss.org/hibernate/orm/5.0/userguide/html_single/Hibernate_User_Guide.html)
 
 TODO: Although ... we find our solution best
 

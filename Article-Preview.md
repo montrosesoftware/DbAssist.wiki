@@ -148,7 +148,7 @@ In other words, our UTC0 date ended up with a 2 hour shift even though we did no
 
 ## Our solution
 
-We would like to present our approach to fix the time zone shift which we believe handles it in a more elegant and universal way.
+We would like to present our approach to fix the time zone shift which we believe handles it in an elegant and universal way.
 
 ### Partial solution
 
@@ -189,6 +189,8 @@ In case of JPA annotations, we use a different date type class, because we overr
 package com.montrosesoftware.types;
 ```
 
+That being said, in order to actually apply the fix in case of JPA Annotations, all you have to do is to add Maven dependency to the fix (see Summary).
+
 In case of most versions, the fix is a bit too long to include in this short article, but the idea is similar. It involves creating a class overriding the `AbstractSingleColumnStandardBasicType<Date>` abstract class and overriding `getBinder` and `getExtractor` methods so that Hibernates treats dates as UTC. The full code for the fix is on project's github.
 
 ### Full solution
@@ -221,12 +223,11 @@ Unfortunately, using such a fix makes the code less readable and more difficult 
 
 In order to make our solution complete, we introduced `DbAssist-jpa-commons` library with the classes `ConditionsBuilder` and `AbstractRepository` which allow us to easily create complex logical combinations of conditions and at the same time handle necessary time zone conversions.
 
-Using our `ConditionsBuilder`:
+The code below shows how to use `ConditionsBuilder` class to achieve exactly the same result as in the example above:
 ```java
 ConditionsBuilder conditionsBuilder = new ConditionsBuilder();
-Condition conA = conditionsBuilder.equal("createdAt", utcDateA);
-Condition conB = conditionsBuilder.equal("createdAt", utcDateB);
-conditionsBuilder.apply(or(conA, conB));
+Condition cond = conditionsBuilder.equal("createdAt", utcDate);
+conditionsBuilder.apply(cond);
 List<User> results = uRepo.find(conditionsBuilder);
 ```
 

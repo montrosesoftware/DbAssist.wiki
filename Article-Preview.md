@@ -110,18 +110,14 @@ Query insertQuery = session.createSQLQuery(insertSql);
 insertQuery.executeUpdate();
 session.flush();
 
-//read using native SQL
-Query query = session.createSQLQuery("SELECT id, name, created_at_utc FROM hbm.users");
-Object[] list = (Object[]) query.list().get(0);
-System.out.print(Arrays.toString(list));
-//============ Line No 1 ==========
-
 //read using Hibernate
-User user = (User)session.createCriteria(User.class).list().get(0);
+User user = (User) session.createCriteria(User.class).list().get(0);
 DateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 format.setTimeZone(TimeZone.getTimeZone("GMT"));
-System.out.print(user.getId() + " " + user.getName() + " " + user.getCreatedAtUtc() + " " + format.format(user.getCreatedAtUtc()));
-//============ Line No 2 ==========
+System.out.println("Id: " + user.getId());
+System.out.println("Name: " + user.getName());
+System.out.println("Date:       " + user.getCreatedAtUtc());
+System.out.println("Date UTC0:  " + format.format(user.getCreatedAtUtc()));
 
 session.flush();
 transaction.commit();
@@ -132,14 +128,11 @@ In this example we want to read one User entity data from the DB using two appro
 
 Only the first of these statements is true in case of our results:
 
-`Line No 1`:
 ```
-[3, testUser, 2016-04-24 09:54:23.0]
-```
-
-`Line No 2`:
-```
-3 testUser 2016-04-24 09:54:23.0 2016-04-24 07:54:23
+Id: 3
+Name: Montrose
+Date:       2016-04-24 09:54:23.0
+Date UTC0:  2016-04-24 07:54:23
 ```
 
 At first glance our results seems to be correct. We saved 9:54 UTC0 time into a DB and a result read by Hibernate (Line No 2, first date) is 9:54. Unfortunately, it is considered to be a local date, since JVM simply interpreted read 9:54 as a 9:54 UTC+2 time.

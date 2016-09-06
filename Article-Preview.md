@@ -140,7 +140,7 @@ Date read:  2016-04-24 09:54:23.0
 Date UTC0:  2016-04-24 07:54:23
 ```
 
-At first glance our result seems to be correct. We saved 9:54 UTC0 time into a DB and a result read by Hibernate is 9:54. Unfortunately, it is considered to be a local date, since JVM simply interpreted read 9:54 as a 9:54 UTC+2 time ('Date read').
+At first glance our result seems to be correct. We saved 9:54 UTC0 time into a DB and a result read by Hibernate is 9:54. Unfortunately, it is considered to be a local date, since JVM simply interpreted read 9:54 as a 9:54 UTC+2 time (`Date read`).
 
 The issue becomes even more obvious once we convert this time to UTC0 (`Date UTC0`), which after printing out turns out to be 7:54 UTC0.
 

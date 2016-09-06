@@ -95,6 +95,8 @@ In case of plain SQL, we are saving a correct 9:54 date `String` and it is exact
 
 This is why even though we wanted to save the same dates into the DB, we ended up with two different ones.
 
+To emphasize the importance of this issue, let's think of an application using DB and multiple servers in many different time zones. In such case, the dates we save into the DB would be incorrectly affected by the varying time zone shifts, ending up in an unreliable and inconsistent data.
+
 ### Read a UTC0 date from a DB
 `Test 2`
 ```java
@@ -142,9 +144,7 @@ At first glance our result seems to be correct. We saved 9:54 UTC0 time into a D
 
 The issue becomes even more obvious once we convert this time to UTC0 (`Date UTC0`), which after printing out turns out to be 7:54 UTC0.
 
-In other words, our UTC0 date ended up with a 2 hour shift even though we did not modify it at all.
-
-//ESCALLA
+In other words, our UTC0 date ended up with a 2 hour shift even though we did not modify it at all. Again, one should consider the application case with multiple servers in different time zones using DB, where depending on the local time zone of the server, we read completely incorrect and inconsistent data.
 
 ## Partial solution
 

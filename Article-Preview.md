@@ -133,9 +133,11 @@ Printed result:
 3 testUser 2016-04-24 09:54:23.0 2016-04-24 07:54:23
 ```
 
-At first glance our result seems to be correct. TODO, the values seem to be incorrect!
+At first glance our results seems to be correct. We wanted to save 9:54 UTC0 time into a DB and a result read by Hibernate is 9:54. Unfortunately, it is considered to be a local date, since JVM simply interpreted read 9:54 as a 9:54 UTC+2 time.
 
-///TODO rewrite below
+This becomes even more obvious once we convert this time to UTC0, which after printing out is equal to 7:54 UTC0.
+
+In other words, our UTC0 date ended up with a 2 hour shift.
 
 ## Partial solution
 

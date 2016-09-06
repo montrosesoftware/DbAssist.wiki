@@ -137,7 +137,7 @@ At first glance our results seems to be correct. We wanted to save 9:54 UTC0 tim
 
 This becomes even more obvious once we convert this time to UTC0, which after printing out is equal to 7:54 UTC0.
 
-In other words, our UTC0 date ended up with a 2 hour shift.
+In other words, our UTC0 date ended up with a 2 hour shift even though we did not modify it. What is more, this is not just a Hibernate - JVM issue. The date read by plain SQL is interpretted as 9:54 UTC+2 too.
 
 ## Partial solution
 

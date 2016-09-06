@@ -136,7 +136,6 @@ List<User> users = uRepo.find(cb);
 ```
 
 It is important to remember that when creating complex logical expression using static `or` and `and` methods, they are not instantly applied on the root `ConditionsBuilder`. By root builder, we mean the one, which will be the argument passed to the repository's `find` method. The library is handling it in a deferred manner, so that we can first prepare the desired logical hierarchy of conditions and then, once we want to actually use them, we call the `apply` method on the root `ConditionsBuilder`.
-It is also worth mentioning that the individual conditions (leafs) keep track of the entities they belong to by themselves, so we do not have to worry about it.
 
 Result:
 ```sql

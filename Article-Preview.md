@@ -128,7 +128,9 @@ transaction.commit();
 session.close();
 factory.close();
 ```
-In this example we want to read one User entity data from the DB using two approaches, one using plain SQL and another using Hibernate. We would expect that the dates read in both cases will be exactly the same and equal to 9:54 UTC0. Only the first of these statements is true in case of our results:
+In this example we want to read one User entity data from the DB using two approaches, one using plain SQL and another using Hibernate. We would expect that the dates read in both cases will be exactly the same and equal to 9:54 UTC0. 
+
+Only the first of these statements is true in case of our results:
 
 `Line No 1`:
 ```
@@ -140,21 +142,21 @@ In this example we want to read one User entity data from the DB using two appro
 3 testUser 2016-04-24 09:54:23.0 2016-04-24 07:54:23
 ```
 
-At first glance our results seems to be correct. We wanted to save 9:54 UTC0 time into a DB and a result read by Hibernate is 9:54. Unfortunately, it is considered to be a local date, since JVM simply interpreted read 9:54 as a 9:54 UTC+2 time.
+At first glance our results seems to be correct. We saved 9:54 UTC0 time into a DB and a result read by Hibernate (Line No 2, first date) is 9:54. Unfortunately, it is considered to be a local date, since JVM simply interpreted read 9:54 as a 9:54 UTC+2 time.
 
-This becomes even more obvious once we convert this time to UTC0, which after printing out is equal to 7:54 UTC0.
+This becomes even more obvious once we convert this time to UTC0, which after printing out turns out to be 7:54 UTC0.
 
-In other words, our UTC0 date ended up with a 2 hour shift even though we did not modify it. What is more, this is not just a Hibernate - JVM issue. The date read by plain SQL is interpretted as 9:54 UTC+2 too.
+In other words, our UTC0 date ended up with a 2 hour shift even though we did not modify it at all. What is more, this is not just a Hibernate - JVM issue. The date read by plain SQL (Line No 1) is interpreted as 9:54 UTC+2 too.
 
 ## Partial solution
 
-Some Hibernate users propose a quick fix for these issues. Namely, they propose changing globally the time zone of JVM to UTC0. It means that the local dates are equal to UTC0 dates in JVM, so we get rid of the read/write date time shift. 
+Some Hibernate users propose a quick fix for these issues. Namely, they propose changing the default time zone of JVM for the entire app to UTC0. It means that the local dates are equal to UTC0 dates in JVM, so we get rid of the read/write date time shift.
 
-However, we do not consider this fix as a good programming practice. It requires meddling in the global JVM settings, which generally is not a great idea and may cause additional problems in the other projects. We prefer to keep our fix design more local, so that its application to a single project does not affect the others.
+However, we do not consider this fix as a good programming practice. It requires meddling in the application JVM settings, which generally is not a great idea and may cause additional problems in the future.
 
 **TODO think about it**
 
-In order to make sure Hibernate does not fail to read/write dates properly, we forced him to treat the date types from SQL as our custom date type, which extends the suitable type from Hibernate. The fix differs a bit depending on whether we use JPA Annotations or Hibernate .hbm files, but the essence of the solution is quite straightforward: we are creating a layer between Hibernate and JVM which overrides the setters and getters of such a type so that the dates are interpreted correctly by JVM.
+In order to make sure Hibernate does not fail to read/write dates properly, we forced him to treat the date types from SQL as our custom UTC date type, which extends the suitable type from Hibernate. The fix differs a bit depending on whether we use JPA Annotations or Hibernate .hbm files, but the essence of the solution is quite straightforward: we are creating a layer between Hibernate and JVM which overrides the setters and getters of such a type so that the dates are interpreted correctly by JVM.
 
 To illustrate it, let’s look at the following date type class used in .hbm approach fix:
 

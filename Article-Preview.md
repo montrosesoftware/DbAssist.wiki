@@ -80,15 +80,18 @@ transaction.commit();
 session.close();
 factory.close();
 ```
-The persisted data:
+
+In the example above we are saving the same 9:54 UTC0 date into a DB using two approches: one using Hibernate and another using native SQL query. What we expect to be saved into a DB is two User entities the times of which are equal to 9:54 (their only difference should be `id`).
+
+The actual data saved into the DB is quite different though:
 
 ![Test 1](http://i.imgur.com/23b35L9.png "Result for Test 1")
 
-What we are doing ///
+As we can see, Hibernate failed to save the date time correctly (first record), while the date inserted by a plain SQL query (second record) is correct. So what happened? 
 
-As we can see, we are trying to save 9:54 UTC0 date into a DB. Since our location is in UTC+2 time zone, the local time of such a date is 11:54 UTC+2. However, as the first line of the result indicates, when we save it to the DB using Hibernate, the DB receives the date as it is (11:54). From the point of view of DB, we just saved a 11:54 UTC0 date, which of course is not a correct result. 
+Since our location is in UTC+2 time zone, the local time of such a date is 11:54 UTC+2. However, when we save it to the DB using Hibernate, the DB receives the date as it is (11:54). From the point of view of DB, we just saved a 11:54 UTC0 date, which of course is not a correct result. 
 
-//second
+In case of plain SQL, we are saving a correct 9:54 date `String` and it is exactly what is saved to the DB.
 
 This is why even though we wanted to save the same dates into the DB, we ended up with two different ones.
 

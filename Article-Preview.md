@@ -60,11 +60,11 @@ Transaction transaction = session.beginTransaction();
 String createdAtUtcStr = "2016-04-24 9:54:23";
 DateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 format.setTimeZone(TimeZone.getTimeZone("UTC"));
-Date dateLocal = format.parse(createdAtUtcStr);
+Date date = format.parse(createdAtUtcStr);
 
 //prepare test user to save into DB
 String name = "Montrose";
-User user = new User(1, name, dateLocal);
+User user = new User(1, name, date);
 
 //save using Hibernate
 session.save(user);
@@ -80,11 +80,15 @@ transaction.commit();
 session.close();
 factory.close();
 ```
-The records saved into DB:
+The persisted data:
 
 ![Test 1](http://i.imgur.com/23b35L9.png "Result for Test 1")
 
-As we can see, we are trying to save 9:54 UTC0 date into a DB. Since our location is in UTC+2 time zone, the local time of such a date is 11:54 UTC+2. However, as the first line of the result indicates, when we save it to the DB using Hibernate, the DB interprets the date as it is (11:54). From the point of view of DB, we just saved a 11:54 UTC0 date, which of course is not a correct result. 
+What we are doing ///
+
+As we can see, we are trying to save 9:54 UTC0 date into a DB. Since our location is in UTC+2 time zone, the local time of such a date is 11:54 UTC+2. However, as the first line of the result indicates, when we save it to the DB using Hibernate, the DB receives the date as it is (11:54). From the point of view of DB, we just saved a 11:54 UTC0 date, which of course is not a correct result. 
+
+//second
 
 This is why even though we wanted to save the same dates into the DB, we ended up with two different ones.
 

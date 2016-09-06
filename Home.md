@@ -102,7 +102,7 @@ More information how to use `ConditionsBuilder` and other classes from the libra
 
 ## Links to more information
 
-### [Building the project](https://github.com/montrosesoftware/DbAssist/wiki/Building-the-project-from-the-source-code)
+### [Building the project from the source code](https://github.com/montrosesoftware/DbAssist/wiki/Building-the-project-from-the-source-code)
 ### [`DbAssist-jpa-commons` overview](https://github.com/montrosesoftware/DbAssist/wiki/DbAssist-JPA-Commons-overview)
 ### [Building conditions](https://github.com/montrosesoftware/DbAssist/wiki/Building-conditions)
 ### [Using aggregate functions](https://github.com/montrosesoftware/DbAssist/wiki/Aggregate-functions)

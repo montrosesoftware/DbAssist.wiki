@@ -152,7 +152,7 @@ There are a couple of alternative approaches that you could use to fix the time 
 
 ### Using `varchar`
 
-One solution, commonly mentioned on for example StackOverflow, involves storing the dates inside the DB as `varchar`. 
+One solution, commonly mentioned on for example StackOverflow, involves storing the dates inside the DB as `varchar`. It requires explicit conversion from `String` to `Date` and vice versa for read/write.
 
 ### Setting the default timezone
 
@@ -176,17 +176,13 @@ The disadvantage of this approach is that we have to modify each entity class so
 
 If working with Hibernate 5 and Java 8, it is possible to use the `hibernate-8java` Maven dependency which provides the mapping between the standard SQL Date/Time and the supported Java 8 Date/Time classes.
 
-For more details refer to [link](https://docs.jboss.org/hibernate/orm/5.0/userguide/html_single/Hibernate_User_Guide.html)
-
-TODO: Although ... we find our solution best
+For more details refer to [link](https://docs.jboss.org/hibernate/orm/5.0/userguide/html_single/Hibernate_User_Guide.html).
 
 ## Our solution
 
+We would like to present our approach to fix the time zone shift which we believe handles it in a more elegant and universal way.
+
 ### Partial solution
-
-
-
-**TODO think about it**
 
 In order to make sure Hibernate does not fail to read/write dates properly, we forced him to treat the date types from SQL as our custom UTC date type, which extends the suitable type from Hibernate. The fix differs a bit depending on whether we use JPA Annotations or Hibernate .hbm files, but the essence of the solution is quite straightforward: we are creating a layer between Hibernate and JVM which overrides the setters and getters of such a type so that the dates are interpreted correctly by JVM.
 
@@ -225,7 +221,7 @@ In case of JPA annotations, we use a different date type class, because we overr
 package com.montrosesoftware.types;
 ```
 
-In case of most versions, the fix is a bit too long to include in this short article, but the idea is similar. It involves creating a class overriding the `AbstractSingleColumnStandardBasicType<Date>` abstract class and overriding `getBinder` and `getExtractor` methods so that they apply UTC time zone conversion. The full code for the fix is on project's github.
+In case of most versions, the fix is a bit too long to include in this short article, but the idea is similar. It involves creating a class overriding the `AbstractSingleColumnStandardBasicType<Date>` abstract class and overriding `getBinder` and `getExtractor` methods so that Hibernates treats dates as UTC. The full code for the fix is on project's github.
 
 ### Full solution
 The fixes shown before do not work in one case: when we use Hibernate with Spring `Specification` class to specify the SQL `WHERE` conditions. The problem is that when we create predicates in a standard way, Hibernate applies misinterpreted date values to build SQL query. Therefore we need to separately specify `WHERE` conditions and later assign proper date values into the query using `TypedQuery.setParameter` method. As you can see in the code below, it makes the code quite hard to understand and maintain:
@@ -249,7 +245,7 @@ typedQuery.setParameter(paramName, utcDate);
 List<User> results = typedQuery.getResultList();
 ```
 
-In order to make our solution complete, we introduced `DbAssist-jpa-commons` library with the classes `ConditionsBuilder` and `AbstractRepository`, which allow us to easily create complex logical combinations of conditions and at the same time handle necessary time zone conversions.
+In order to make our solution complete, we introduced `DbAssist-jpa-commons` library with the classes `ConditionsBuilder` and `AbstractRepository` which allow us to easily create complex logical combinations of conditions and at the same time handle necessary time zone conversions.
 
 Using our `ConditionsBuilder`:
 ```java
@@ -261,7 +257,7 @@ List<User> results = uRepo.find(conditionsBuilder);
 ```
 
 ## Summary
-The article presents our approach to fix popular JVM date shift issue and also introduces our custom conditions library, which allows us to easily apply complex conditions on the query. It handles all the necessary time zone handling between JVM and DB automatically, so there is no need to do it manually. In addition, the whole library is open source and offers much easier way to control the conditions we want to put on the query.
+The article presents our approach to fix popular JVM time shift issue and also introduces our custom conditions library, which allows us to easily apply complex conditions on the query. It handles all the necessary time zone handling between JVM and DB automatically, so there is no need to do it manually. In addition, the whole library is open source and offers much easier way to control the conditions we want to put on the query.
 
 The full code with usage examples can be found on our github. If you just want to install the fix, add the following dependency to your `pom` file (refer to the table below to pick a correct version).
 

@@ -128,7 +128,7 @@ transaction.commit();
 session.close();
 factory.close();
 ```
-Printed result:
+In this example we want to read one User entity data from the DB using two approaches, one using plain SQL and another using Hibernate. We would expect that the dates read in both cases will be exactly the same and equal to 9:54 UTC0. Only the first of these statements is true in case of our results:
 
 `Line No 1`:
 ```

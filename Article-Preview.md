@@ -118,7 +118,7 @@ DateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 format.setTimeZone(TimeZone.getTimeZone("GMT"));
 System.out.println("Id:   " + user.getId());
 System.out.println("Name: " + user.getName());
-System.out.println("Date:       " + user.getCreatedAtUtc());
+System.out.println("Date read:  " + user.getCreatedAtUtc());
 System.out.println("Date UTC0:  " + format.format(user.getCreatedAtUtc()));
 
 session.flush();

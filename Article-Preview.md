@@ -234,9 +234,7 @@ List<User> results = uRepo.find(conditionsBuilder);
 ## Summary
 The article presents our approach to fix popular JVM time shift issue and also introduces our custom conditions library, which allows us to easily apply complex conditions on the query. It handles all the necessary time zone handling between JVM and DB automatically, so there is no need to do it manually. In addition, the whole library is open source and offers much easier way to control the conditions we want to put on the query.
 
-The full code with usage examples can be found on our [github](https://github.com/montrosesoftware/DbAssist). If you just want to install the fix, follow the instructions on [Wiki Homepage](https://github.com/montrosesoftware/DbAssist/wiki)
-
-More examples and a tutorial for DbAssist library can also be found on a [github wiki](https://github.com/montrosesoftware/DbAssist/wiki).
+The full code with usage examples can be found on our [github](https://github.com/montrosesoftware/DbAssist). If you just want to install the fix, follow the instructions on [wiki homepage](https://github.com/montrosesoftware/DbAssist/wiki). From the same website, you can access more examples and a tutorial for `DbAssist-jpa-commons library`.
 
 ## Supported versions
 

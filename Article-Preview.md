@@ -224,7 +224,9 @@ package com.montrosesoftware.types;
 In case of most versions, the fix is a bit too long to include in this short article, but the idea is similar. It involves creating a class overriding the `AbstractSingleColumnStandardBasicType<Date>` abstract class and overriding `getBinder` and `getExtractor` methods so that Hibernates treats dates as UTC. The full code for the fix is on project's github.
 
 ### Full solution
-The fixes presented in the previous section do not work in one case: when we use Hibernate with Spring `Specification` class to specify the SQL `WHERE` conditions. The problem is that when we create predicates in a standard way, Hibernate applies misinterpreted date values to build SQL query. Therefore we need to separately specify `WHERE` conditions and later assign proper date values into the query using `TypedQuery.setParameter` method. As you can see in the code below, it makes the code quite hard to understand and maintain:
+The fixes presented in the previous section do not work in one case: when we use Hibernate with Spring `Specification` class to specify the SQL `WHERE` conditions. The problem is that when we create predicates in a standard way, Hibernate applies misinterpreted date values to build SQL query. Therefore we need to separately specify `WHERE` conditions and later assign proper date values into the query using `TypedQuery.setParameter` method. 
+
+The commented out part shows the standard way to use it. As mentioned before, the standard way would fail and add improper time shift to `utcDate`:
 
 Using `Specification`:
 ```java
@@ -232,18 +234,22 @@ CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
 CriteriaQuery<User> criteriaQuery = criteriaBuilder.createQuery(User.class);
 Root<User> userRoot = criteriaQuery.from(User.class);
 
+//Specification<User> specs = (root, query, cb) ->
+//        cb.equal(root.get("createdAt"), utcDate);
 String paramName = "pn";
 Specification<User> specs = (root, query, cb) ->
-        cb.equal(root.get("createdAt"), cb.parameter(Date.class, paramName));
+          cb.equal(root.get("createdAt"), cb.parameter(Date.class, paramName));
 
-Predicate predicate = specs.toPredicate(userRoot,criteriaQuery, criteriaBuilder);
+Predicate predicate = specs.toPredicate(userRoot, criteriaQuery, criteriaBuilder);
 criteriaQuery.where(predicate);
 
-TypedQuery<User> typedQuery = entityManager.createQuery(criteriaQuery);
+//TypedQuery<User> typedQuery = entityManager.createQuery(criteriaQuery);
 typedQuery.setParameter(paramName, utcDate);
 
 List<User> results = typedQuery.getResultList();
 ```
+
+Unfortunately, using such a fix makes the code less readable and more difficult to maintain. Therefore we recommend using the next option.
 
 In order to make our solution complete, we introduced `DbAssist-jpa-commons` library with the classes `ConditionsBuilder` and `AbstractRepository` which allow us to easily create complex logical combinations of conditions and at the same time handle necessary time zone conversions.
 

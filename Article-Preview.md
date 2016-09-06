@@ -262,7 +262,7 @@ The list of supported Hibernate versions and their fix counterparts is in the ta
 `1.2.2.RELEASE`
 `1.4.0.RELEASE`
 
-### JDBC SQL Driver
+### Microsoft JDBC SQL Driver
 
 `4.0`
 `4.1`

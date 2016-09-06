@@ -146,38 +146,6 @@ The issue becomes even more obvious once we convert this time to UTC0 (`Date UTC
 
 In other words, our UTC0 date ended up with a 2 hour shift even though we did not modify it at all. Again, one should consider the application case with multiple servers in different time zones using the same DB, where depending on the local time zone of the server, we read completely incorrect and inconsistent data.
 
-## Existing solutions
-
-There are a couple of alternative approaches that you could use to fix the time shift issue. We will quickly introduce them below.
-
-### Using `varchar`
-
-One solution, commonly mentioned on for example StackOverflow, involves storing the dates inside the DB as `varchar`. It requires explicit conversion from `String` to `Date` and vice versa for read/write.
-
-### Setting the default timezone
-
-Some Hibernate users propose a quick fix for these issues. Namely, they propose changing the default time zone of JVM for the entire app to UTC0. It means that the local dates are equal to UTC0 dates in JVM, so we get rid of the read/write date time shift.
-
-However, we do not consider this fix as a good programming practice. It requires meddling in the application JVM settings, which generally is not a great idea and may cause unexpected problems in the future.
-
-### Setting up JDBC time zone
-
-Some DB engines (e.g. MySQL) allow us to pass a specific time zone to a JDBC driver in order to force it to automatically perform time shift conversions.
-
-### Annotations inside entity
-
-This approach is very similar to ours and can be achieved by creating a custom UTC date type and annotating each `Date` field in the entity classes with the following code:
-```java
-@org.hibernate.annotations.Type(CustomUtcDateType)
-```
-The disadvantage of this approach is that we have to modify each entity class so that it maps all `Date` fields.
-
-### Using `hibernate-8java` for Hibernate 5 and Java 8
-
-If working with Hibernate 5 and Java 8, it is possible to use the `hibernate-8java` Maven dependency which provides the mapping between the standard SQL Date/Time and the supported Java 8 Date/Time classes.
-
-For more details refer to [link](https://docs.jboss.org/hibernate/orm/5.0/userguide/html_single/Hibernate_User_Guide.html).
-
 ## Our solution
 
 We would like to present our approach to fix the time zone shift which we believe handles it in a more elegant and universal way.
@@ -303,3 +271,36 @@ The list of supported Hibernate versions and their fix counterparts is in the ta
 `4.0`
 `4.1`
 `4.2`
+
+
+## Alternative approaches
+
+There are a couple of alternative approaches that you could use to fix the time shift issue. We will quickly introduce them below.
+
+### Using `varchar`
+
+One solution, commonly mentioned on for example StackOverflow, involves storing the dates inside the DB as `varchar`. It requires explicit conversion from `String` to `Date` and vice versa for read/write.
+
+### Setting the default timezone
+
+Some Hibernate users propose a quick fix for these issues. Namely, they propose changing the default time zone of JVM for the entire app to UTC0. It means that the local dates are equal to UTC0 dates in JVM, so we get rid of the read/write date time shift.
+
+However, we do not consider this fix as a good programming practice. It requires meddling in the application JVM settings, which generally is not a great idea and may cause unexpected problems in the future.
+
+### Setting up JDBC time zone
+
+Some DB engines (e.g. MySQL) allow us to pass a specific time zone to a JDBC driver in order to force it to automatically perform time shift conversions.
+
+### Annotations inside entity
+
+This approach is very similar to ours and can be achieved by creating a custom UTC date type and annotating each `Date` field in the entity classes with the following code:
+```java
+@org.hibernate.annotations.Type(CustomUtcDateType)
+```
+The disadvantage of this approach is that we have to modify each entity class so that it maps all `Date` fields.
+
+### Using `hibernate-8java` for Hibernate 5 and Java 8
+
+If working with Hibernate 5 and Java 8, it is possible to use the `hibernate-8java` Maven dependency which provides the mapping between the standard SQL Date/Time and the supported Java 8 Date/Time classes.
+
+For more details refer to [link](https://docs.jboss.org/hibernate/orm/5.0/userguide/html_single/Hibernate_User_Guide.html).

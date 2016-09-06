@@ -125,12 +125,12 @@ Printed result:
 
 `Line No 1`:
 ```
-[1, Montrose, 2016-04-24 11:54:23.0]
+[3, testUser, 2016-04-24 09:54:23.0]
 ```
 
 `Line No 2`:
 ```
-1 Montrose 2016-04-24 11:54:23.0 2016-04-24 09:54:23
+3 testUser 2016-04-24 09:54:23.0 2016-04-24 07:54:23
 ```
 
 At first glance our result seems to be correct. TODO, the values seem to be incorrect!

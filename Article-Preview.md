@@ -124,10 +124,12 @@ transaction.commit();
 session.close();
 factory.close();
 ```
-In this example we want to read one User entity data from the DB using two approaches, one using plain SQL and another using Hibernate. We would expect that the dates read in both cases will be exactly the same and equal to 9:54 UTC0. 
+In this example we want to read one User entity data from the DB using Hibernate. 
 
-Only the first of these statements is true in case of our results:
+As proven in the first example, the plain SQL query inserts the date correctly to the DB:
+![Test 2](http://i.imgur.com/RNS5meK.png)
 
+We would expect that the date read will be equal to 9:54 UTC0. However, the console output is following:
 ```
 Id:   3
 Name: Montrose

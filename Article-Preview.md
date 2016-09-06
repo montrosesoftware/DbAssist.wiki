@@ -127,21 +127,24 @@ factory.close();
 In this example we want to read one User entity data from the DB using Hibernate. 
 
 As proven in the first example, the plain SQL query inserts the date correctly to the DB:
+
 ![Test 2](http://i.imgur.com/RNS5meK.png)
 
 We would expect that the date read will be equal to 9:54 UTC0. However, the console output is following:
 ```
 Id:   3
 Name: Montrose
-Date:       2016-04-24 09:54:23.0
+Date read:  2016-04-24 09:54:23.0
 Date UTC0:  2016-04-24 07:54:23
 ```
 
-At first glance our results seems to be correct. We saved 9:54 UTC0 time into a DB and a result read by Hibernate (Line No 2, first date) is 9:54. Unfortunately, it is considered to be a local date, since JVM simply interpreted read 9:54 as a 9:54 UTC+2 time.
+At first glance our result seems to be correct. We saved 9:54 UTC0 time into a DB and a result read by Hibernate is 9:54. Unfortunately, it is considered to be a local date, since JVM simply interpreted read 9:54 as a 9:54 UTC+2 time ('Date read').
 
-This becomes even more obvious once we convert this time to UTC0, which after printing out turns out to be 7:54 UTC0.
+The issue becomes even more obvious once we convert this time to UTC0 (`Date UTC0`), which after printing out turns out to be 7:54 UTC0.
 
-In other words, our UTC0 date ended up with a 2 hour shift even though we did not modify it at all. What is more, this is not just a Hibernate - JVM issue. The date read by plain SQL (Line No 1) is interpreted as 9:54 UTC+2 too.
+In other words, our UTC0 date ended up with a 2 hour shift even though we did not modify it at all.
+
+//ESCALLA
 
 ## Partial solution
 

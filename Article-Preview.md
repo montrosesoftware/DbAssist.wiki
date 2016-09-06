@@ -114,7 +114,7 @@ session.flush();
 User user = (User) session.createCriteria(User.class).list().get(0);
 DateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 format.setTimeZone(TimeZone.getTimeZone("GMT"));
-System.out.println("Id: " + user.getId());
+System.out.println("Id:   " + user.getId());
 System.out.println("Name: " + user.getName());
 System.out.println("Date:       " + user.getCreatedAtUtc());
 System.out.println("Date UTC0:  " + format.format(user.getCreatedAtUtc()));
@@ -129,7 +129,7 @@ In this example we want to read one User entity data from the DB using two appro
 Only the first of these statements is true in case of our results:
 
 ```
-Id: 3
+Id:   3
 Name: Montrose
 Date:       2016-04-24 09:54:23.0
 Date UTC0:  2016-04-24 07:54:23

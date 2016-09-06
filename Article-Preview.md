@@ -146,11 +146,33 @@ The issue becomes even more obvious once we convert this time to UTC0 (`Date UTC
 
 In other words, our UTC0 date ended up with a 2 hour shift even though we did not modify it at all. Again, one should consider the application case with multiple servers in different time zones using DB, where depending on the local time zone of the server, we read completely incorrect and inconsistent data.
 
-## Partial solution
+## Existing solutions
+
+There are a couple of alternative approaches that you could use to fix the time shift issue. We will quickly introduce them below.
+
+### Using `varchar`
+
+One solution, commonly mentioned on StackOverflow ...
+
+### Setting the default timezone
 
 Some Hibernate users propose a quick fix for these issues. Namely, they propose changing the default time zone of JVM for the entire app to UTC0. It means that the local dates are equal to UTC0 dates in JVM, so we get rid of the read/write date time shift.
 
-However, we do not consider this fix as a good programming practice. It requires meddling in the application JVM settings, which generally is not a great idea and may cause additional problems in the future.
+However, we do not consider this fix as a good programming practice. It requires meddling in the application JVM settings, which generally is not a great idea and may cause unexpected problems in the future.
+
+### Setting up JDBC time zone
+
+### Annotations inside entity
+
+### Using hibernate-8java for Hibernate 5 and Java 8
+
+TODO: Although ... we find our solution best
+
+## Our solution
+
+### Partial solution
+
+
 
 **TODO think about it**
 
@@ -193,7 +215,7 @@ package com.montrosesoftware.types;
 
 In case of most versions, the fix is a bit too long to include in this short article, but the idea is similar. It involves creating a class overriding the `AbstractSingleColumnStandardBasicType<Date>` abstract class and overriding `getBinder` and `getExtractor` methods so that they apply UTC time zone conversion. The full code for the fix is on project's github.
 
-## Full solution
+### Full solution
 The fixes shown before do not work in one case: when we use Hibernate with Spring `Specification` class to specify the SQL `WHERE` conditions. The problem is that when we create predicates in a standard way, Hibernate applies misinterpreted date values to build SQL query. Therefore we need to separately specify `WHERE` conditions and later assign proper date values into the query using `TypedQuery.setParameter` method. As you can see in the code below, it makes the code quite hard to understand and maintain:
 
 Using `Specification`:

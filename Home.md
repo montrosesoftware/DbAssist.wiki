@@ -40,7 +40,7 @@ You do **not** modify the `java.util.Date` type of dates fields in your entity c
 
 `ExampleEntity.hbm.xml`
 ```xml
-<property name="createdAt" type="com.montrosesoftware.types.UtcDateType" column="created_at"/>
+<property name="createdAt" type="com.montrosesoftware.dbassist.types.UtcDateType" column="created_at"/>
 ```
 
 `ExampleEntity.java` (not modified)

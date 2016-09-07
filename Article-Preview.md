@@ -38,7 +38,7 @@ public class User {
 `User.hbm.xml`
 ```xml
 <hibernate-mapping>
-    <class name="com.montrosesoftware.User" table="hbm.Users">
+    <class name="com.montrosesoftware.dbassist.User" table="hbm.Users">
         <id name="id" type="integer">
             <column name="id" />
         </id>
@@ -178,7 +178,7 @@ To instruct Hibernate to use this type, we use the following line inside the ent
 
 `User.hbm.xml`
 ```xml
-<property name="createdAt" type="com.montrosesoftware.types.UtcDateType" column="created_at"/>
+<property name="createdAt" type="com.montrosesoftware.dbassist.types.UtcDateType" column="created_at"/>
 ```
 
 In case of JPA annotations, we use a different date type class, because we override the different methods. Also, we use `@TypeDef` annotations to map standard date types into our custom ones:
@@ -186,7 +186,7 @@ In case of JPA annotations, we use a different date type class, because we overr
 `package-info.java`
 ```java
 @TypeDef(name = "UtcDateType", defaultForType = Date.class, typeClass = UtcDateType.class),
-package com.montrosesoftware.types;
+package com.montrosesoftware.dbassist.types;
 ```
 
 That being said, in order to actually apply the fix in case of JPA Annotations, all you have to do is to add Maven dependency to the fix (see [link](https://github.com/montrosesoftware/DbAssist/wiki)).

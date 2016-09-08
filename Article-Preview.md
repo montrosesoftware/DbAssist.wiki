@@ -2,9 +2,7 @@
 
 The article presents a clean and simple way to solve the well-known issue with JVM adding improper time shift to dates, when saving to or reading from a database. This bug occurs when a local machine/server has a time zone different than UTC0 set up. The solution differs depending on whether we use JPA Annotations or Hibernate Mapping files (.hbm) to define entities and their relations in the database.
 
-The project source code including all the fixes and the associated unit tests for them is stored in the repository on github: `https://github.com/montrosesoftware/DbAssist`
-
-The provided unit tests should be treated also as an example of how to use the classes provided with `DbAssist-jpa-commons` library.
+The project source code including all the fixes and the associated unit tests for them is stored in the repository on github: `https://github.com/montrosesoftware/DbAssist`. The provided unit tests should be treated also as an example of how to use the classes provided with `DbAssist-jpa-commons` library.
 
 ## Explanation of the problem
 
@@ -81,19 +79,15 @@ session.close();
 factory.close();
 ```
 
-In the example above we are saving the same 9:54 UTC0 date into a DB using two approches: one using Hibernate and another using native SQL query. What we expect to be saved into a DB is two User entities the times of which are equal to 9:54 (their only difference should be `id`).
+In the example above, we are saving the same 9:54 UTC0 date into a DB using two approches: one using Hibernate and another using native SQL query. What we expect to be saved into a DB is two User entities the times of which are equal to 9:54 (their only difference should be `id`).
 
 The actual data saved into the DB is quite different though:
 
 ![Test 1](http://i.imgur.com/23b35L9.png "Result for Test 1")
 
-As we can see, Hibernate failed to save the date time correctly (first record), while the date inserted by a plain SQL query (second record) is correct. So what happened? 
+As we can see, Hibernate failed to save the date time correctly (first record), while the date inserted by a plain SQL query (second record) is correct. So what happened? Since our location is in UTC+2 time zone, the local time of such a date is 11:54 UTC+2. However, when we save it to the DB using Hibernate, the DB receives the date as it is (11:54). From the point of view of DB, we just saved a 11:54 UTC0 date, which of course is not a correct result. 
 
-Since our location is in UTC+2 time zone, the local time of such a date is 11:54 UTC+2. However, when we save it to the DB using Hibernate, the DB receives the date as it is (11:54). From the point of view of DB, we just saved a 11:54 UTC0 date, which of course is not a correct result. 
-
-In case of plain SQL, we are saving a correct 9:54 date `String` and it is exactly what is saved to the DB.
-
-This is why even though we wanted to save the same dates into the DB, we ended up with two different ones.
+In case of plain SQL, we are saving a correct 9:54 date `String` and it is exactly what is saved to the DB. This is why even though we wanted to save the same dates into the DB, we ended up with two different ones.
 
 To emphasize the importance of this issue, let's think of an application using a single DB and multiple servers in many different time zones. In such case, the dates we save into the DB would be incorrectly affected by the varying time zone shifts, ending up in an unreliable and inconsistent data.
 
@@ -126,9 +120,7 @@ transaction.commit();
 session.close();
 factory.close();
 ```
-In this example we want to read one User entity data from the DB using Hibernate. 
-
-As proven in the first example, the plain SQL query inserts the date correctly to the DB:
+In this example we want to read one User entity data from the DB using Hibernate. As proven in the first example, the plain SQL query inserts the date correctly to the DB:
 
 ![Test 2](http://i.imgur.com/RNS5meK.png)
 
@@ -140,9 +132,7 @@ Date read:  2016-04-24 09:54:23.0
 Date UTC0:  2016-04-24 07:54:23
 ```
 
-At first glance our result seems to be correct. We saved 9:54 UTC0 time into a DB and a result read by Hibernate is 9:54. Unfortunately, it is considered to be a local date, since JVM simply interpreted read 9:54 as a 9:54 UTC+2 time (`Date read`).
-
-The issue becomes even more obvious once we convert this time to UTC0 (`Date UTC0`), which after printing turns out to be 7:54 UTC0.
+At first glance our result seems to be correct. We saved 9:54 UTC0 time into a DB and a result read by Hibernate is 9:54. Unfortunately, it is considered to be a local date, since JVM simply interpreted read 9:54 as a 9:54 UTC+2 time (`Date read`). The issue becomes even more obvious once we convert this time to UTC0 (`Date UTC0`), which after printing turns out to be 7:54 UTC0.
 
 In other words, our UTC0 date ended up with a 2 hour shift even though we did not modify it at all. Again, one should consider the application case with multiple servers in different time zones using the same DB, where depending on the local time zone of the server, we read completely incorrect and inconsistent data.
 

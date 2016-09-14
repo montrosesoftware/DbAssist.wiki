@@ -1,6 +1,6 @@
 ### Building complex conditions on query
 
-To add a single condition you have to create a new `ConditionsBuilder` instance, and use it to apply the a `Condition` returned by one of the following methods (similar to ones in JPA’s `CriteriaBuilder`):
+To add a single condition you have to create a new `ConditionsBuilder` instance, and use it to apply the `Condition` returned by one of the following methods (similar to ones in JPA’s `CriteriaBuilder`):
 
 * `equal`
 * `greaterThan`

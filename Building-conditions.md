@@ -35,7 +35,7 @@ The code will construct the following query:
 ... WHERE user.id < 15
 ```
 
-The key thing to remember is that whenever we call the `ConditionsBuilder`’s method such as `lessThan`, we do not add the condition to the list of conditions. We have to do it by calling method `ConditionsBuilder.apply`. The `Condition` can be a result of complex `and` and `or` combinations of conditions. The following code shows usage of `and` method.
+The key thing to remember is that whenever we call the `ConditionsBuilder`’s method such as `lessThan`, we do not add the condition to the list of conditions. We have to do it by calling method `ConditionsBuilder.apply`. A single `Condition` can be a result of complex `and` and `or` combinations of conditions. The following code shows usage of `and` method.
 
 ```java
 ConditionsBuilder cb = new ConditionsBuilder();

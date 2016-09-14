@@ -53,7 +53,7 @@ The method takes three arguments:
 
 * `OrderBy`
 
-It returns the list of entities which meet the conditions specified in `ConditionsBuilder` (look up [Building conditions](https://github.com/montrosesoftware/DbAssist/wiki/Building-conditions)) with the order specified by the third argument (look on Grouping and specifying order page). Also, it fetches the specified data using JOIN, so that we read the data (including joined entities) using one SQL query. We specify what data to fetch by using `FetchesBuilder`. The example is provided in the unit test project, DbAssist-jpa-tester.
+It returns the list of entities which meet the conditions specified in `ConditionsBuilder` (look up [Building conditions](https://github.com/montrosesoftware/DbAssist/wiki/Building-conditions)) with the order specified by the third argument (look on Grouping and specifying order page). Also, it fetches the specified data using JOIN, so that we read the data (including joined entities) using one SQL query. This helps to avoid the well-knwon N+1 query problem. We specify what data to fetch by using `FetchesBuilder`. The example is provided in the unit test project, DbAssist-jpa-tester.
 
 #### Example
 ```java

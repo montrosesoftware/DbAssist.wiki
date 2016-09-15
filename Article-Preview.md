@@ -6,7 +6,7 @@ The project source code including all the fixes and the associated unit tests fo
 
 ## Explanation of the problem
 
-The reason why we face the time zone shift is the fact that `java.util.Date` does not contain any information about the time zone. Therefore JVM by default interprets the dates read from DB as local dates. This means that whatever dates we are trying to read from/write to a DB will be misinterpreted if the local time zone is different than the UTC0.
+The reason why we face the time zone shift is the fact that `java.util.Date` does not contain any information about the time zone. Therefore JVM by default interprets the dates read from DB as local dates. This means that whatever dates we are trying to read from/write to a DB will be misinterpreted if the local time zone is different than timezone in which the dates are stored.
 
 Let's look at the following examples in order to explain this issue.
 

@@ -46,6 +46,44 @@ public class User {
 </hibernate-mapping>
 ```
 
+### Simple date read example
+`Test 1`
+```java
+Configuration configuration = new Configuration().configure();
+SessionFactory factory = configuration.buildSessionFactory();
+Session session = factory.getCurrentSession();
+Transaction transaction = session.getTransaction();
+transaction.begin();
+
+//insert one user
+String sql = "INSERT INTO hbm.users (id, name, created_at_utc)"
+           + "VALUES (1, 'Adam Spring', '2016-06-12 14:54:15')";
+Query query = session.createSQLQuery(sql);
+query.executeUpdate();
+
+//read one user
+User user = (User) session.createCriteria(User.class).list().get(0);
+System.out.print(user.getCreatedAtUtc().getTime());                       //date represented in miliseconds
+
+transaction.commit();
+```
+
+This example is pretty straightforward. All we did was to write one user record into the DB (using plain SQL) and then read it using Hibernate's `createCriteria`. The key part to understand is that the date can be equivalently expressed as a number of milliseconds since January 1, 1970 00:00:00 GMT. In order to obtain that number we are using [`getTime`](https://docs.oracle.com/javase/8/docs/api/java/util/Date.html#getTime--) method.
+
+The output shown in the console after running the code was:
+```
+1465754055000
+```
+
+Then, we changed the time zone of our OS to another one and run the code again. The result is quite surprising:
+```
+1465736055000
+```
+
+As we can see, both numbers are different. It means that they represent different 'points' in time; even though in both cases we are saving the same date to the DB. 
+
+The surprising and potentially dangerous implications of this observation is that we would read a completely different date (a number of milliseconds since the aforementioned date 0) for every single time zone. In such case, it would be impossible to safely rely on the dates kept in the DB in a system interacting with applications in multiple locations from different time zones in the world.
+
 ### Write a UTC0 date into a DB
 `Test 2`
 ```java

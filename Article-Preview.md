@@ -82,7 +82,7 @@ Then, we changed the time zone of our OS to another one and run the code again. 
 
 As we can see, both numbers are different. It means that they represent different 'points' in time; even though in both cases we are saving the same date to the DB. 
 
-The surprising and potentially dangerous implications of this observation is that we would read a completely different date (a number of milliseconds since the aforementioned date 0) for every single time zone. In such case, it would be impossible to safely rely on the dates kept in the DB in a system interacting with applications in multiple locations from different time zones in the world.
+The surprising and potentially dangerous implications of this issue is that we would read a completely different date (a number of milliseconds since the aforementioned date 0) for every single time zone. In such case, it would be impossible to safely rely on the dates kept in the DB in a system interacting with applications in multiple locations from different time zones in the world.
 
 ### Write a UTC0 date into a DB
 `Test 2`

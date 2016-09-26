@@ -65,7 +65,7 @@ query.executeUpdate();
 User user = (User) session.createCriteria(User.class).list().get(0);
 System.out.print(user.getCreatedAtUtc().getTime());                       //date represented in miliseconds
 
-transaction.commit();
+transaction.rollback();
 ```
 
 This example is pretty straightforward. All we did was to write one user record into the DB (using plain SQL) and then read it using Hibernate's `createCriteria`. The key part to understand is that the date can be equivalently expressed as a number of milliseconds since January 1, 1970 00:00:00 GMT. In order to obtain that number we are using [`getTime`](https://docs.oracle.com/javase/8/docs/api/java/util/Date.html#getTime--) method.
@@ -75,7 +75,7 @@ The output shown in the console after running the code was:
 1465754055000
 ```
 
-Then, we changed the time zone of our OS to another one and run the code again. The result is quite surprising:
+Then, we changed the time zone of our OS from CEST to EDT and run the code again. The result is quite surprising:
 ```
 1465736055000
 ```

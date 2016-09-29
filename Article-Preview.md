@@ -1,5 +1,74 @@
 ## Introduction
 
+Dates and times are an area of software that seem easy until you actually work with them. We created DbAssist to make it a little bit easier to read and write dates and times to a database using Java.
+
+## The problem
+
+Suppose our system has a User type. We want to save User instances to a database and read them back exactly as they were.
+
+### Entity class
+`User.java`
+```java
+public class User {
+    
+    private int id;
+    private String name;
+    private java.util.Date createdAtUtc;
+
+    public User() {
+    }
+
+    public User(int id, String name, java.util.Date createdAtUtc) {
+        this.id = id;
+        this.name = name;
+        this.createdAtUtc = createdAtUtc;
+    }
+
+    //setters and getters
+}
+```
+
+The *createdAtUtc* member variable will hold the date and time when we inserted the record into the database. We want this value to be in the UTC timezone so the system behaves the same regardless of where it runs, which is why we store it as a java.util.Date. Here's what the [http://docs.oracle.com/javase/7/docs/api/java/util/Date.html|documentation] says: "[T]he Date class is intended to reflect coordinated universal time (UTC)... ." We configure Hibernate like this:
+
+### HBM file
+`User.hbm.xml`
+```xml
+<hibernate-mapping>
+    <class name="com.montrosesoftware.dbassist.User" table="hbm.Users">
+        <id name="id" type="integer">
+            <column name="id" />
+        </id>
+        <property name="name" type="string" length="100" column="name"/>
+        <property name="createdAtUtc" type="timestamp" column="created_at_utc"/>
+    </class>
+</hibernate-mapping>
+```
+
+To test it, we manually create a record in the *Users* table and read it into our POJO:
+
+### Simple date read example
+`Test 1`
+```java
+Configuration configuration = new Configuration().configure();
+SessionFactory factory = configuration.buildSessionFactory();
+Session session = factory.getCurrentSession();
+Transaction transaction = session.getTransaction();
+transaction.begin();
+
+//insert a user
+String sql = "INSERT INTO hbm.Users (id, name, created_at_utc)"
+           + "VALUES (1, 'Adam Spring', '2016-06-12 14:54:15')"; // UTC by convention
+Query query = session.createSQLQuery(sql);
+query.executeUpdate();
+
+//read it back
+User user = (User) session.createCriteria(User.class).list().get(0);
+System.out.print(user.getCreatedAtUtc().getTime());                       //date represented in miliseconds
+
+transaction.rollback();
+```
+
+
 The article presents a clean and simple way to solve the well-known issue with JVM adding improper time shift to dates, when saving to or reading from a database. The issue does not occur at all on condition that all the components we are using in the project (servers, clients etc.) are set up in the same time zone. If at least one component has a different time zone (for example, we want to store dates in a database as UTC0, but leave the application servers in local time zone), then we experience unexpected time shift whenever we perform read/write operation. The solution differs depending on whether we use JPA Annotations or Hibernate Mapping files (.hbm) to define entities and their relations in the database.
 
 The project source code including all the fixes and the associated unit tests for them is stored in the repository on github: `https://github.com/montrosesoftware/DbAssist`. The provided unit tests should be treated also as an example of how to use the classes provided with `DbAssist-jpa-commons` library.

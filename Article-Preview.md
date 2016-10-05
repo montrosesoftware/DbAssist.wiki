@@ -1,6 +1,6 @@
 ## Introduction
 
-Dates and times are an area of software that seem easy until you actually work with them. We created DbAssist to make it a little bit easier to read and write dates and times to a database using Java.
+Dates and times are an area of software that seem easy until you actually work with them, especially across timezones and when databases and Java are involved. We created DbAssist to make it a little bit easier.
 
 ## The problem
 
@@ -28,7 +28,93 @@ public class User {
 }
 ```
 
-The *createdAtUtc* member variable will hold the date and time when we inserted the record into the database. We want this value to be in the UTC timezone so the system behaves the same regardless of where it runs, which is why we store it as a java.util.Date. Here's what the [http://docs.oracle.com/javase/7/docs/api/java/util/Date.html|documentation] says: "[T]he Date class is intended to reflect coordinated universal time (UTC)... ." We configure Hibernate like this:
+The *createdAtUtc* member variable will hold the date and time when we inserted the record into the database. We want this value to be in the UTC timezone so the system behaves the same regardless of where it runs, which is why we store it as a java.util.Date. Oracle [says](http://docs.oracle.com/javase/7/docs/api/java/util/Date.html): "[T]he Date class is intended to reflect coordinated universal time (UTC)... ." Perfect!
+
+Before we try to persist this entity with an ORM such as Hibernate, let's see what happens when we save and load the data using plain old JDBC. We're testing with PostgreSQL, but results are similar on Microsoft SQL Server and SAP (Sybase) ASE:
+
+`TZTest.java`
+```java
+    private PreparedStatement createInsertStatement(
+            Connection conn, int userId, String name, java.util.Date createdAtUtc
+        ) throws SQLException {
+        String sql = "INSERT INTO users (id, name, created_at_utc) VALUES (?, ?, ?)";
+        PreparedStatement stmt = conn.prepareStatement(sql);
+        stmt.setInt(1, userId);
+        stmt.setString(2, name);
+        stmt.setTimestamp(3, createTimestamp(createdAtUtc));
+        return stmt;
+    }
+
+    private PreparedStatement createSelectStatement(
+            Connection conn, int userId
+        ) throws SQLException {
+        String sql = "SELECT * FROM users WHERE id = ?";
+        PreparedStatement stmt = conn.prepareStatement(sql);
+        stmt.setInt(1, userId);
+        return stmt;
+    }
+
+    public static void main(String args[]) throws SQLException, ClassNotFoundException {
+        // DB-specific JDBC configuration:
+        Class.forName("org.postgresql.Driver");
+        String url = "jdbc:postgresql://localhost/colin";
+        Properties props = new Properties();
+        props.setProperty("user","colin");
+
+        // SAVE A RECORD TO THE DB:
+	int userId = 1;
+	String name = "Pindle Vasetit";
+        java.util.Date createdAtUtc = new java.util.Date(0);
+        try (Connection conn = DriverManager.getConnection(url, props);
+             PreparedStatement stmt = createInsertStatement(conn, userId, name, createdAtUtc)
+             ) {
+		boolean isResultSet = stmt.execute();
+        } catch (SQLException e) {
+        }
+
+        // NOW PULL IT BACK OUT:
+	int idRetrieved;
+	String nameRetrieved;
+	java.util.Date createdAtUtcRetrieved;
+	
+        try (Connection conn = DriverManager.getConnection(url, props);
+             PreparedStatement stmt = createSelectStatement(conn, userId);
+	     ResultSet rs = stmt.executeQuery()
+             ) {
+            if (! rs.next())
+                return;
+            idRetrieved = rs.getInt(1);
+            nameRetrieved = rs.getString(2);
+            createdAtUtcRetrieved = rs.getTimestamp(3);
+            java.util.Date d = new java.util.Date(createdAtUtcRetrieved.getTime());
+            System.out.println("Expected: " + createdAtUtc + ", actual: " + d);
+        } catch (SQLException e) {
+            throw e;
+        }
+    }
+```
+
+We insert some data into the database and pull it back out. Here's the output when we run it on a laptop that's also hosting the database:
+
+    Expected: Thu Jan 01 00:00:00 UTC 1970, actual: Thu Jan 01 01:00:00 CEST 1970
+
+All seems well. We created a java.util.Date of zero, which is _defined_ to be 1/1/1970 00:00 UTC, and saved it into a TIMESTAMP column in the database. We then retrieve it back and copy it to a new java.util.Date. Printing it shows the time as 01:00 CEST instead of 00:00 UTC, but that's OK. The times represent the same moment, as CEST timezone is one hour ahead of UTC.
+
+But what if we run the program from New York? We can simulate that by telling the JVM that we want to use a different timezone:
+
+    java -cp .:postgresql-9.4.1211.jar -Duser.timezone=America/New_York TZTest
+
+Here's the output:
+
+    Expected: Wed Dec 31 19:00:00 EST 1969, actual: Thu Jan 01 01:00:00 EST 1970
+
+Wait, is our program telling users in New York that the date was saved in the database as 1:00 EST, and also telling users in Poland that it was saved as 1:00 CEST? "EST" and "CEST" may look similar, but they represent timezones six hours apart!
+
+What's going on?
+
+# MORE TO WRITE
+
+We configure Hibernate like this:
 
 ### HBM file
 `User.hbm.xml`

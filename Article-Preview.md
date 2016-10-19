@@ -32,6 +32,75 @@ The *createdAtUtc* member variable will hold the date and time when we inserted 
 
 Before we try to persist this entity with an ORM such as Hibernate, let's see what happens when we save and load the data using plain old JDBC. We're testing with PostgreSQL, but results are similar on Microsoft SQL Server and SAP (Sybase) ASE:
 
+`ReadDateZero.java`
+```java
+import java.sql.*;
+import java.util.Date;
+
+public class ReadDateZero {
+    public static void main(String args[]) throws ClassNotFoundException, SQLException {
+        Connection conn = setupJDBCAndConnect();
+
+        //Read the date 0 from the DB
+        PreparedStatement stmtRead = createSelectStatement(conn, 1);
+        ResultSet rs = stmtRead.executeQuery();
+        rs.next();
+
+        java.util.Date dateExpected = new java.util.Date(0);
+        java.util.Date dateRetrieved = new Date(rs.getTimestamp(3).getTime());
+
+        System.out.println("Dates comparison result:"
+                + "\nExpected:          " + dateExpected
+                + "\nExpected as UTC0:  " + dateExpected.toGMTString()
+                + "\nExpected as long:  " + dateExpected.getTime()
+                + "\nActual:            " + dateRetrieved
+                + "\nActual as UTC0:    " + dateRetrieved.toGMTString()
+                + "\nActual as long:    " + dateRetrieved.getTime());
+
+        conn.close();
+    }
+
+    private static PreparedStatement createSelectStatement(Connection conn, int userId) throws SQLException {
+        String sql = "SELECT * FROM hbm.users WHERE id = ?";
+        PreparedStatement stmt = conn.prepareStatement(sql);
+        stmt.setInt(1, userId);
+        return stmt;
+    }
+
+    private static Connection setupJDBCAndConnect() throws ClassNotFoundException, SQLException {
+        Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+        String url = "jdbc:sqlserver://localhost;databaseName=test";
+        String userName = "tester";
+        String password = "test";
+        return DriverManager.getConnection(url, userName, password);
+    }
+}
+```
+Result of running the code in New York timezone (UTC-5): (with `-Duser.timezone=America/New_York` passed to JVM)
+```
+Dates comparison result:
+Expected:          Wed Dec 31 19:00:00 EST 1969
+Expected as UTC0:  1 Jan 1970 00:00:00 GMT
+Expected as long:  0
+Actual:            Thu Jan 01 00:00:00 EST 1970
+Actual as UTC0:    1 Jan 1970 05:00:00 GMT
+Actual as long:    18000000
+```
+
+The same code run with JVM timezone set to Central European Timezone, in other words: UTC+1
+```
+Dates comparison result:
+Expected:          Thu Jan 01 01:00:00 CET 1970
+Expected as UTC0:  1 Jan 1970 00:00:00 GMT
+Expected as long:  0
+Actual:            Thu Jan 01 00:00:00 CET 1970
+Actual as UTC0:    31 Dec 1969 23:00:00 GMT
+Actual as long:    -3600000
+```
+
+#TODO
+
+
 `TZTest.java`
 ```java
     private PreparedStatement createInsertStatement(

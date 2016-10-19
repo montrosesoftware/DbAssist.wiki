@@ -81,7 +81,7 @@ public class ReadDateZero {
 
 ### Program results (the code run in different timezones)
 
-Result of running the code in New York timezone (UTC-5, set by passing 'Duser.timezone=America/New_York` to JVM)
+Result of running the code in New York timezone (UTC-5, set by passing `Duser.timezone=America/New_York` to JVM)
 ```
 Dates comparison result:
 Expected:          Wed Dec 31 19:00:00 EST 1969
@@ -102,92 +102,18 @@ Actual as UTC0:    31 Dec 1969 23:00:00 GMT
 Actual as long:    -3600000
 ```
 ### Conclusion
+ 
+We inserted a record with date Zero (1970-1-1...) manually into the database. Then pulled it back out twice, each time with a client application run on JVM in a different timezone. In other words, we simulated a situation, when server with the DB stores data as UTC, while the applications reading from that DB are located in multiple locations around the world.
 
-dadsdas
+With what result? Well, not the promising one. As we look at the _actual_ retrieved dates for both exemplary timezone runs, they seem to be read correctly only at first glance. In fact, the abbreviation indicating the timezone changes everything: in first case it is 'Thu Jan 01 00:00:00 EST 1970', in second `Thu Jan 01 00:00:00 CET 1970`. EST and CET time zones are 5 hours away. 
 
+Then we tried to show what is the underlying `long` number for each date, so that we make sure that what we see is a problem with JDBC, not with some implicit `toString` date conversion. It only confirms our concerns. The result of `getTime`, a number of milliseconds since Unix Epoch time shows 18000000 for first case and -3600000 for the seconds one. We just read the same date from two places in the world and got two completely different times. We don't have to explain how bad news is that.
 
-#TO REMOVE PART BELOW
-`TZTest.java`
-```java
-    private PreparedStatement createInsertStatement(
-            Connection conn, int userId, String name, java.util.Date createdAtUtc
-        ) throws SQLException {
-        String sql = "INSERT INTO users (id, name, created_at_utc) VALUES (?, ?, ?)";
-        PreparedStatement stmt = conn.prepareStatement(sql);
-        stmt.setInt(1, userId);
-        stmt.setString(2, name);
-        stmt.setTimestamp(3, createTimestamp(createdAtUtc));
-        return stmt;
-    }
-
-    private PreparedStatement createSelectStatement(
-            Connection conn, int userId
-        ) throws SQLException {
-        String sql = "SELECT * FROM users WHERE id = ?";
-        PreparedStatement stmt = conn.prepareStatement(sql);
-        stmt.setInt(1, userId);
-        return stmt;
-    }
-
-    public static void main(String args[]) throws SQLException, ClassNotFoundException {
-        // DB-specific JDBC configuration:
-        Class.forName("org.postgresql.Driver");
-        String url = "jdbc:postgresql://localhost/colin";
-        Properties props = new Properties();
-        props.setProperty("user","colin");
-
-        // SAVE A RECORD TO THE DB:
-	int userId = 1;
-	String name = "Pindle Vasetit";
-        java.util.Date createdAtUtc = new java.util.Date(0);
-        try (Connection conn = DriverManager.getConnection(url, props);
-             PreparedStatement stmt = createInsertStatement(conn, userId, name, createdAtUtc)
-             ) {
-		boolean isResultSet = stmt.execute();
-        } catch (SQLException e) {
-        }
-
-        // NOW PULL IT BACK OUT:
-	int idRetrieved;
-	String nameRetrieved;
-	java.util.Date createdAtUtcRetrieved;
-	
-        try (Connection conn = DriverManager.getConnection(url, props);
-             PreparedStatement stmt = createSelectStatement(conn, userId);
-	     ResultSet rs = stmt.executeQuery()
-             ) {
-            if (! rs.next())
-                return;
-            idRetrieved = rs.getInt(1);
-            nameRetrieved = rs.getString(2);
-            createdAtUtcRetrieved = rs.getTimestamp(3);
-            java.util.Date d = new java.util.Date(createdAtUtcRetrieved.getTime());
-            System.out.println("Expected: " + createdAtUtc + ", actual: " + d);
-        } catch (SQLException e) {
-            throw e;
-        }
-    }
-```
-
-We insert some data into the database and pull it back out. Here's the output when we run it on a laptop that's also hosting the database:
-
-    Expected: Thu Jan 01 00:00:00 UTC 1970, actual: Thu Jan 01 01:00:00 CEST 1970
-
-All seems well. We created a java.util.Date of zero, which is _defined_ to be 1/1/1970 00:00 UTC, and saved it into a TIMESTAMP column in the database. We then retrieve it back and copy it to a new java.util.Date. Printing it shows the time as 01:00 CEST instead of 00:00 UTC, but that's OK. The times represent the same moment, as CEST timezone is one hour ahead of UTC.
-
-But what if we run the program from New York? We can simulate that by telling the JVM that we want to use a different timezone:
-
-    java -cp .:postgresql-9.4.1211.jar -Duser.timezone=America/New_York TZTest
-
-Here's the output:
-
-    Expected: Wed Dec 31 19:00:00 EST 1969, actual: Thu Jan 01 01:00:00 EST 1970
-
-Wait, is our program telling users in New York that the date was saved in the database as 1:00 EST, and also telling users in Poland that it was saved as 1:00 CEST? "EST" and "CEST" may look similar, but they represent timezones six hours apart!
-
-What's going on?
+So, what's going on?
 
 # MORE TO WRITE
+
+#TODO WRITE, we would expect Hibernate handles it etc.
 
 We configure Hibernate like this:
 

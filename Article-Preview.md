@@ -140,7 +140,7 @@ The entity User remains the same as in the previous simple JDBC example. Again, 
 </hibernate-mapping>
 ```
 
-### Simple date read example
+### Simple read date in different timezones example
 `Test 1`
 ```java
 Configuration configuration = new Configuration().configure();
@@ -264,7 +264,7 @@ Date read:  2016-04-24 09:54:23.0
 Date UTC0:  2016-04-24 07:54:23
 ```
 
-At first glance our result seems to be correct. We saved 9:54 UTC0 time into a DB and a result read by Hibernate is 9:54. Unfortunately, it is considered to be a local date, since JVM simply interpreted read 9:54 as a 9:54 UTC+2 time (`Date read`). The issue becomes even more obvious once we convert this time to UTC0 (`Date UTC0`), which after printing turns out to be 7:54 UTC0.
+At first glance our result seems to be correct. We saved 9:54 UTC0 time into a DB and a result read by Hibernate is 9:54. Unfortunately, it is considered to be a local date, since JDBC simply interpreted read 9:54 as a 9:54 UTC+2 time (`Date read`). The issue becomes even more obvious once we convert this time to UTC0 (`Date UTC0`), which after printing turns out to be 7:54 UTC0.
 
 In other words, our UTC0 date ended up with a 2 hour shift even though we did not modify it at all. Again, one should consider the application case with multiple servers in different time zones using the same DB, where depending on the local time zone of the server, we read completely incorrect and inconsistent data.
 
@@ -274,7 +274,7 @@ We would like to present our approach to fix the time zone shift which we believ
 
 ### Partial solution
 
-In order to make sure Hibernate does not fail to read/write dates properly, we forced him to treat the date types from SQL as our custom UTC date type, which extends the suitable type from Hibernate. The fix differs a bit depending on whether we use JPA Annotations or Hibernate .hbm files, but the essence of the solution is quite straightforward: we are creating a layer between Hibernate and JVM which overrides the setters and getters of such a type so that the dates are interpreted correctly by JVM.
+In order to make sure Hibernate does not fail to read/write dates properly, we forced him to treat the date types from SQL as our custom UTC date type, which extends the suitable type from Hibernate. The fix differs a bit depending on whether we use JPA Annotations or Hibernate .hbm files, but the essence of the solution is quite straightforward: we are creating a layer between Hibernate and JVM which overrides the setters and getters of such a type so that the dates are interpreted correctly by JDBC.
 
 To illustrate it, let’s look at the following date type class used in .hbm approach fix:
 
@@ -354,7 +354,7 @@ List<User> results = uRepo.find(conditionsBuilder);
 ```
 
 ## Summary
-The article presents our approach to fix popular JVM time shift issue and also introduces our custom conditions library, which allows us to easily apply complex conditions on the query. It handles all the necessary time zone handling between JVM and DB automatically, so there is no need to do it manually. In addition, the whole library is open source and offers much easier way to control the conditions we want to put on the query.
+The article presents our approach to fix popular JDBC time shift issue and also introduces our custom conditions library, which allows us to easily apply complex conditions on the query. It handles all the necessary time zone handling between JVM and DB automatically, so there is no need to do it manually. In addition, the whole library is open source and offers much easier way to control the conditions we want to put on the query.
 
 It is worth mentioning the fact that the library has been successfully deployed and used in a project we have been developing for one of our biggest banking clients. It proved itself to be reliable and easily extensible when needed.
 

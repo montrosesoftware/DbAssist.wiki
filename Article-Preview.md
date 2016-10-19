@@ -104,11 +104,11 @@ Actual as long:    -3600000
 ```
 ### Conclusion
  
-We inserted a record with date Zero (1970-1-1...) manually into the database. Then pulled it back out twice, each time with a client application run on JVM in a different timezone. In other words, we simulated a situation, when server with the DB stores data as UTC, while the applications reading from that DB are located in multiple locations around the world.
+We inserted a record with date Zero (aka Unix Epoch time, `1970-1-1...`) manually into the database. Then pulled it back out twice, each time with a client application run on JVM in a different timezone. In other words, we simulated a situation, when server with the DB stores dates as UTC, while the applications reading from that DB are located in multiple locations around the world.
 
-With what result? Well, not the promising one. As we look at the _actual_ retrieved dates for both exemplary timezone runs, they seem to be read correctly only at first glance. In fact, the abbreviation indicating the timezone changes everything: in first case it is 'Thu Jan 01 00:00:00 EST 1970', in second `Thu Jan 01 00:00:00 CET 1970`. EST and CET time zones are 5 hours away. 
+With what result? Well, not the promising one. As we look at the _actual_ retrieved dates for both exemplary timezone runs, they seem to be read correctly only at first glance. In fact, the abbreviation indicating the timezone changes everything: in first case it is 'Thu Jan 01 00:00:00 *EST* 1970', in second `Thu Jan 01 00:00:00 *CET* 1970`. EST and CET timezones are 6 hours away from each other.
 
-Then we tried to show what is the underlying `long` number for each date, so that we make sure that what we see is a problem with JDBC, not with some implicit `toString` date conversion. It only confirms our concerns. The result of `getTime`, a number of milliseconds since Unix Epoch time shows 18000000 for first case and -3600000 for the seconds one. We just read the same date from two places in the world and got two completely different times. We don't have to explain how bad news is that.
+Then we tried to show what is the underlying `long` number for each date, so that we make sure that what we see is a problem with JDBC, not with some implicit `toString` date conversion. It only confirmed our concerns. The result of `getTime`, a number of milliseconds since the Unix Epoch time shows 18000000 in New York case and -3600000 in the seconds one. We just read the same date using applications _located_ in two different places in the world and received two completely different dates. We don't have to explain how bad news is that.
 
 So, what's going on?
 

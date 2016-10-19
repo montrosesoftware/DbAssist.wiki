@@ -4,19 +4,18 @@ Dates and times are an area of software that seem easy until you actually work w
 
 ## The problem
 
-Suppose our system has a User type. We want to save User instances to a database and read them back exactly as they were.
+Suppose our system has a User type. We want to save User instances to a database and read them back exactly as they were. To simplify the code example and eliminate any doubts, we inserted the example user record into the database manually using the following `SQL` query:
+```sql
+INSERT INTO users (id, name, created_at_utc) VALUES (1, 'John Smith', '1970-1-1 00:00:00.000')
+```
 
 ### Entity class
 `User.java`
 ```java
-public class User {
-    
+public class User {    
     private int id;
     private String name;
     private java.util.Date createdAtUtc;
-
-    public User() {
-    }
 
     public User(int id, String name, java.util.Date createdAtUtc) {
         this.id = id;
@@ -28,9 +27,12 @@ public class User {
 }
 ```
 
-The *createdAtUtc* member variable will hold the date and time when we inserted the record into the database. We want this value to be in the UTC timezone so the system behaves the same regardless of where it runs, which is why we store it as a java.util.Date. Oracle [says](http://docs.oracle.com/javase/7/docs/api/java/util/Date.html): "[T]he Date class is intended to reflect coordinated universal time (UTC)... ." Perfect!
+The `createdAtUtc` member variable will hold the date and time when we inserted the record into the database. We want this value to be in the UTC timezone so the system behaves the same regardless of where it runs, which is why we store it as a `java.util.Date`. Oracle [says](http://docs.oracle.com/javase/7/docs/api/java/util/Date.html): 
+>[T]he Date class is intended to reflect coordinated universal time (UTC)... ." 
 
-Before we try to persist this entity with an ORM such as Hibernate, let's see what happens when we save and load the data using plain old JDBC. We're testing with PostgreSQL, but results are similar on Microsoft SQL Server and SAP (Sybase) ASE:
+Perfect! Before we try to persist this entity with an ORM such as Hibernate, let's see what happens when we simply read the data using plain old JDBC. We are testing with Microsoft SQL Server, but results are similar on PostgreSQL and SAP (Sybase) ASE:
+
+### Code example reading the record with UTC date from DB
 
 `ReadDateZero.java`
 ```java
@@ -76,7 +78,10 @@ public class ReadDateZero {
     }
 }
 ```
-Result of running the code in New York timezone (UTC-5): (with `-Duser.timezone=America/New_York` passed to JVM)
+
+### Program results (the code run in different timezones)
+
+Result of running the code in New York timezone (UTC-5, set by passing 'Duser.timezone=America/New_York` to JVM)
 ```
 Dates comparison result:
 Expected:          Wed Dec 31 19:00:00 EST 1969
@@ -86,8 +91,7 @@ Actual:            Thu Jan 01 00:00:00 EST 1970
 Actual as UTC0:    1 Jan 1970 05:00:00 GMT
 Actual as long:    18000000
 ```
-
-The same code run with JVM timezone set to Central European Timezone, in other words: UTC+1
+The same code run with JVM timezone set to Central European Timezone (in other words: UTC+1):
 ```
 Dates comparison result:
 Expected:          Thu Jan 01 01:00:00 CET 1970
@@ -97,10 +101,12 @@ Actual:            Thu Jan 01 00:00:00 CET 1970
 Actual as UTC0:    31 Dec 1969 23:00:00 GMT
 Actual as long:    -3600000
 ```
+### Conclusion
 
-#TODO
+dadsdas
 
 
+#TO REMOVE PART BELOW
 `TZTest.java`
 ```java
     private PreparedStatement createInsertStatement(

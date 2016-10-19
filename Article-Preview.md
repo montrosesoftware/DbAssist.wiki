@@ -2,9 +2,13 @@
 
 Dates and times are an area of software that seem easy until you actually work with them, especially across timezones and when databases and Java are involved. We created DbAssist to make it a little bit easier.
 
+The article presents a clean and simple way to solve the well-known issue with JDBC adding improper time shift to dates, when saving to or reading from a database. The issue does not occur at all on condition that all the components we are using in the project (servers, clients etc.) are set up in the same time zone. If at least one component has a different time zone (for example, we want to store dates in a database as UTC0, but leave the application servers in local time zone), then we experience unexpected time shift whenever we perform read/write operation. The solution differs depending on whether we use JPA Annotations or Hibernate Mapping files (.hbm) to define entities and their relations in the database.
+
+The project source code including all the fixes and the associated unit tests for them is stored in the repository on github: `https://github.com/montrosesoftware/DbAssist`. The provided unit tests should be treated also as an example of how to use the classes provided with `DbAssist-jpa-commons` library.
+
 ## The problem
 
-Suppose our system has a User type. We want to save User instances to a database and read them back exactly as they were. To simplify the code example and eliminate any doubts, we inserted the example user record into the database manually using the following `SQL` query:
+First, let's clarify (and prove that it exists!) the problem itself. Suppose our system has a User type. We want to save User instances to a database and read them back exactly as they were. To simplify the code example and eliminate any doubts, we inserted the example user record into the database manually using the following `SQL` query:
 ```sql
 INSERT INTO users (id, name, created_at_utc) VALUES (1, 'John Smith', '1970-1-1 00:00:00.000')
 ```
@@ -29,7 +33,7 @@ public class User {
 
 The `createdAtUtc` member variable will hold the date and time when we inserted the record into the database. We want this value to be in the UTC timezone so the system behaves the same regardless of where it runs, which is why we store it as a `java.util.Date`. Oracle [says](http://docs.oracle.com/javase/7/docs/api/java/util/Date.html): 
 
->[T]he Date class is intended to reflect coordinated universal time (UTC)... ." 
+>...the Date class is intended to reflect coordinated universal time (UTC)... ." 
 
 Perfect! Before we try to persist this entity with an ORM such as Hibernate, let's see what happens when we simply read the data using plain old JDBC. We are testing with Microsoft SQL Server, but results are similar on PostgreSQL and SAP (Sybase) ASE:
 
@@ -106,88 +110,21 @@ Actual as long:    -3600000
  
 We inserted a record with date Zero (aka Unix Epoch time, `1970-1-1...`) manually into the database. Then pulled it back out twice, each time with a client application run on JVM in a different timezone. In other words, we simulated a situation, when server with the DB stores dates as UTC, while the applications reading from that DB are located in multiple locations around the world.
 
-With what result? Well, not the promising one. As we look at the _actual_ retrieved dates for both exemplary timezone runs, they seem to be read correctly only at first glance. In fact, the abbreviation indicating the timezone changes everything: in first case it is 'Thu Jan 01 00:00:00 *EST* 1970', in second `Thu Jan 01 00:00:00 *CET* 1970`. EST and CET timezones are 6 hours away from each other.
+With what result? Well, not the promising one. As we look at the _actual_ retrieved dates for both exemplary timezone runs, they seem to be read correctly only at first glance. In fact, the abbreviation indicating the timezone changes everything: in first case it is `Thu Jan 01 00:00:00 EST 1970`, in second `Thu Jan 01 00:00:00 CET 1970`. EST and CET timezones are 6 hours away from each other.
 
 Then we tried to show what is the underlying `long` number for each date, so that we make sure that what we see is a problem with JDBC, not with some implicit `toString` date conversion. It only confirmed our concerns. The result of `getTime`, a number of milliseconds since the Unix Epoch time shows 18000000 in New York case and -3600000 in the seconds one. We just read the same date using applications _located_ in two different places in the world and received two completely different dates. We don't have to explain how bad news is that.
 
 So, what's going on?
 
-# MORE TO WRITE
-
-#TODO WRITE, we would expect Hibernate handles it etc.
-
-We configure Hibernate like this:
-
-### HBM file
-`User.hbm.xml`
-```xml
-<hibernate-mapping>
-    <class name="com.montrosesoftware.dbassist.User" table="hbm.Users">
-        <id name="id" type="integer">
-            <column name="id" />
-        </id>
-        <property name="name" type="string" length="100" column="name"/>
-        <property name="createdAtUtc" type="timestamp" column="created_at_utc"/>
-    </class>
-</hibernate-mapping>
-```
-
-To test it, we manually create a record in the *Users* table and read it into our POJO:
-
-### Simple date read example
-`Test 1`
-```java
-Configuration configuration = new Configuration().configure();
-SessionFactory factory = configuration.buildSessionFactory();
-Session session = factory.getCurrentSession();
-Transaction transaction = session.getTransaction();
-transaction.begin();
-
-//insert a user
-String sql = "INSERT INTO hbm.Users (id, name, created_at_utc)"
-           + "VALUES (1, 'Adam Spring', '2016-06-12 14:54:15')"; // UTC by convention
-Query query = session.createSQLQuery(sql);
-query.executeUpdate();
-
-//read it back
-User user = (User) session.createCriteria(User.class).list().get(0);
-System.out.print(user.getCreatedAtUtc().getTime());                       //date represented in miliseconds
-
-transaction.rollback();
-```
-
-
-The article presents a clean and simple way to solve the well-known issue with JVM adding improper time shift to dates, when saving to or reading from a database. The issue does not occur at all on condition that all the components we are using in the project (servers, clients etc.) are set up in the same time zone. If at least one component has a different time zone (for example, we want to store dates in a database as UTC0, but leave the application servers in local time zone), then we experience unexpected time shift whenever we perform read/write operation. The solution differs depending on whether we use JPA Annotations or Hibernate Mapping files (.hbm) to define entities and their relations in the database.
-
-The project source code including all the fixes and the associated unit tests for them is stored in the repository on github: `https://github.com/montrosesoftware/DbAssist`. The provided unit tests should be treated also as an example of how to use the classes provided with `DbAssist-jpa-commons` library.
-
-## Explanation of the problem
+## Quick explanation of the problem
 
 The reason why we face the time zone shift is because when JDBC transfers a date from (or to) the SQL date type to the java.util.Date type, it by default treats that date as a local one (by local we mean the JVM default time zone). What is more, such a situation takes place even if the DB contains information about the date timezone. It means that whatever dates we are trying to read from/write to a DB will be misinterpreted if the local time zone is different than the timezone in which the dates are stored.
 
-Let's look at the following examples in order to explain this issue. We want to store our dates in UTC, but the application servers are in a different timezone.
+One would think that maybe Hibernate tackles this issue in a correct way. Let's check it.
 
-### Entity class
-`User.java`
-```java
-public class User {
-    
-    private int id;
-    private String name;
-    private Date createdAtUtc;
+## Hibernate HBM example
 
-    public User() {
-    }
-
-    public User(int id, String name, Date createdAtUtc) {
-        this.id = id;
-        this.name = name;
-        this.createdAtUtc = createdAtUtc;
-    }
-
-    //setters and getters
-}
-```
+The entity User remains the same as in the previous simple JDBC example. Again, we want to store our dates in UTC, but the application servers are in a different timezone. We configure Hibernate like this:
 
 ### HBM file
 `User.hbm.xml`
@@ -237,7 +174,7 @@ Then, we changed the time zone of our OS from CEST to EDT and run the code again
 1465736055000
 ```
 
-As we can see, both numbers are different. It means that they represent different 'points' in time; even though in both cases we are saving the same date to the DB. 
+As we can see, both numbers are different. It means that they represent different 'points' in time; even though in both cases we manually saved the same date to the DB. Okay, so reading dates using Hibernate did not fix the problem after all...
 
 The surprising and potentially dangerous implications of this issue is that we would read a completely different date (a number of milliseconds since the aforementioned date 0) for every single time zone. In such case, it would be impossible to safely rely on the dates kept in the DB in a system interacting with applications in multiple locations from different time zones in the world.
 

@@ -28,11 +28,12 @@ public class User {
 ```
 
 The `createdAtUtc` member variable will hold the date and time when we inserted the record into the database. We want this value to be in the UTC timezone so the system behaves the same regardless of where it runs, which is why we store it as a `java.util.Date`. Oracle [says](http://docs.oracle.com/javase/7/docs/api/java/util/Date.html): 
+
 >[T]he Date class is intended to reflect coordinated universal time (UTC)... ." 
 
 Perfect! Before we try to persist this entity with an ORM such as Hibernate, let's see what happens when we simply read the data using plain old JDBC. We are testing with Microsoft SQL Server, but results are similar on PostgreSQL and SAP (Sybase) ASE:
 
-### Code example reading the record with UTC date from DB
+### Example code reading the record with UTC date from DB
 
 `ReadDateZero.java`
 ```java
@@ -81,7 +82,7 @@ public class ReadDateZero {
 
 ### Program results (the code run in different timezones)
 
-Result of running the code in New York timezone (UTC-5, set by passing `Duser.timezone=America/New_York` to JVM)
+Result of running the code in New York timezone (EST, UTC-5, set by passing `-Duser.timezone=America/New_York` to JVM)
 ```
 Dates comparison result:
 Expected:          Wed Dec 31 19:00:00 EST 1969
@@ -91,7 +92,7 @@ Actual:            Thu Jan 01 00:00:00 EST 1970
 Actual as UTC0:    1 Jan 1970 05:00:00 GMT
 Actual as long:    18000000
 ```
-The same code run with JVM timezone set to Central European Timezone (in other words: UTC+1):
+The same code run in Warsaw timezone (CET, UTC+1, set by passing `-Duser.timezone=Europe/Warsaw` to JVM):
 ```
 Dates comparison result:
 Expected:          Thu Jan 01 01:00:00 CET 1970

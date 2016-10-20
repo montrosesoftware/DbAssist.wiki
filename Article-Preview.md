@@ -131,7 +131,7 @@ Again, we want to store our dates in UTC, but the application servers are in a d
 `User.hbm.xml`
 ```xml
 <hibernate-mapping>
-    <class name="com.montrosesoftware.dbassist.User" table="hbm.Users">
+    <class name="com.montrosesoftware.dbassist.User" table="users">
         <id name="id" type="integer">
             <column name="id" />
         </id>
@@ -151,7 +151,7 @@ Transaction transaction = session.getTransaction();
 transaction.begin();
 
 //insert one user
-String sql = "INSERT INTO hbm.users (id, name, created_at_utc)"
+String sql = "INSERT INTO users (id, name, created_at_utc)"
            + "VALUES (1, 'Adam Spring', '2016-06-12 14:54:15')";
 Query query = session.createSQLQuery(sql);
 query.executeUpdate();
@@ -200,7 +200,7 @@ User user = new User(1, name, date);
 session.save(user);
 
 //save using native SQL
-String sql = "INSERT INTO hbm.users (id, name, created_at_utc) VALUES ('2', '"
+String sql = "INSERT INTO users (id, name, created_at_utc) VALUES ('2', '"
              + name + "', '" + createdAtUtcStr + "')";
 Query query = session.createSQLQuery(sql);
 query.executeUpdate();

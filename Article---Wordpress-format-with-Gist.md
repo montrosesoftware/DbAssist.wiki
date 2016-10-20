@@ -164,13 +164,13 @@ The list of supported Hibernate versions and their fix counterparts is in the ta
 ```
 | Hibernate version | HBM                  | JPA              |
 | :---------------- |:--------------------:| :---------------:|
-| 3.3.2.GA          | `DbAssist-hbm-3.3.2` | N/A              |
-| 3.6.10.Final      | `DbAssist-hbm-3.6.10`| N/A              |
-| 4.2.21.Final      | `DbAssist-4.2.21`    | `DbAssist-4.2.21`|
-| 4.3.11.Final      | `DbAssist-4.3.11`    | `DbAssist-4.3.11`|
-| 5.0.10.Final      | `DbAssist-5.0.10`    | `DbAssist-5.0.10`|
-| 5.1.1.Final       | `DbAssist-5.1.1`     | `DbAssist-5.1.1` |
-| 5.2.2.Final       | `DbAssist-5.2.2`     | `DbAssist-5.2.2` |
+| 3.3.2.GA          |  DbAssist-hbm-3.3.2  | N/A              |
+| 3.6.10.Final      |  DbAssist-hbm-3.6.10 | N/A              |
+| 4.2.21.Final      |  DbAssist-4.2.21     |  DbAssist-4.2.21 |
+| 4.3.11.Final      |  DbAssist-4.3.11     |  DbAssist-4.3.11 |
+| 5.0.10.Final      |  DbAssist-5.0.10     |  DbAssist-5.0.10 |
+| 5.1.1.Final       |  DbAssist-5.1.1      |  DbAssist-5.1.1  |
+| 5.2.2.Final       |  DbAssist-5.2.2      |  DbAssist-5.2.2  |
 ```
 
 ##### Spring Boot

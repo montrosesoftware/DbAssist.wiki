@@ -219,7 +219,9 @@ The actual data saved into the DB is quite different though:
 
 As we can see, Hibernate failed to save the date time correctly (first record), while the date inserted by a plain SQL query (second record) is correct. So what happened? Since our location is in UTC+2 time zone, the local time of such a date is 11:54 UTC+2. However, when we save it to the DB using Hibernate, thanks to JDBC the DB receives the date as it is (11:54). From the point of view of DB, we just saved a 11:54 UTC0 date, which of course is not a correct result. 
 
-In case of plain SQL, we are saving a correct 9:54 date `String` and it is exactly what is saved to the DB. This is why even though we wanted to save the same dates into the DB, we ended up with two different ones. Again, in such case, we can easily end up with a system where the dates we saved into the DB would be incorrectly affected by the varying time zone shifts, leaving us with unreliable and inconsistent data. So, how to solve this problem?
+In case of plain SQL, we are saving a correct 9:54 date `String` and it is exactly what is saved to the DB. This is why even though we wanted to save the same dates into the DB, we ended up with two different ones. Again, in such case, we can easily end up with a system where the dates we saved into the DB would be incorrectly affected by the varying time zone shifts, leaving us with unreliable and inconsistent data. 
+
+As we can see in previous examples, pure JDBC failed and Hibernate failed too. So, how to solve this problem?
 
 ## Our solution
 

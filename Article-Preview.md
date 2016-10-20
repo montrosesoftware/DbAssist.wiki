@@ -8,36 +8,19 @@ The project source code including all the fixes and the associated unit tests fo
 
 ## The problem
 
-First, let's clarify (and prove that it exists!) the problem itself. Suppose our system has a User type. We want to save User instances to a database and read them back exactly as they were. To simplify the code example and eliminate any doubts, we inserted the example user record into the database manually using the following `SQL` query:
+First, let's clarify (and prove that it exists!) the problem itself. Suppose our system has a user type. We want to save user instances to a database and read them back exactly as they were. To simplify the code example and eliminate any doubts, we inserted the example user record into the database manually using the following `SQL` query:
+
 ```sql
 INSERT INTO users (id, name, created_at_utc) VALUES (1, 'John Smith', '1970-1-1 00:00:00.000')
 ```
 
-### Entity class
-`User.java`
-```java
-public class User {    
-    private int id;
-    private String name;
-    private java.util.Date createdAtUtc;
-
-    public User(int id, String name, java.util.Date createdAtUtc) {
-        this.id = id;
-        this.name = name;
-        this.createdAtUtc = createdAtUtc;
-    }
-
-    //setters and getters
-}
-```
-
-The `createdAtUtc` member variable will hold the date and time when we inserted the record into the database. We want this value to be in the UTC timezone so the system behaves the same regardless of where it runs, which is why we store it as a `java.util.Date`. Oracle [says](http://docs.oracle.com/javase/7/docs/api/java/util/Date.html): 
+The SQL query is self-explanatory. The `created_at_utc` value corresponds to the date and time when we inserted the record into the database. We want this value to be in the UTC timezone so the system behaves the same regardless of where it runs, which is why we store it in the following examples as a `java.util.Date`. Oracle [says](http://docs.oracle.com/javase/7/docs/api/java/util/Date.html): 
 
 >...the Date class is intended to reflect coordinated universal time (UTC)... ." 
 
-Perfect! Before we try to persist this entity with an ORM such as Hibernate, let's see what happens when we simply read the data using plain old JDBC. We are testing with Microsoft SQL Server, but results are similar on PostgreSQL and SAP (Sybase) ASE:
+Perfect! Before we try to persist such entity with an ORM such as Hibernate, let's see what happens when we simply read the data using plain old JDBC. We are testing with Microsoft SQL Server, but results are similar on PostgreSQL and SAP (Sybase) ASE:
 
-### Example code reading the record with UTC date from DB
+### Example: reading the record with UTC date using pure JDBC
 
 `ReadDateZero.java`
 ```java
@@ -53,8 +36,8 @@ public class ReadDateZero {
         ResultSet rs = stmtRead.executeQuery();
         rs.next();
 
-        java.util.Date dateExpected = new java.util.Date(0);
-        java.util.Date dateRetrieved = new Date(rs.getTimestamp(3).getTime());
+        java.util.Date dateExpected = new java.util.Date(0);                       //epoch unix time
+        java.util.Date dateRetrieved = new Date(rs.getTimestamp(3).getTime());     //created_at_utc from the user record
 
         System.out.println("Dates comparison result:"
                 + "\nExpected:          " + dateExpected
@@ -124,7 +107,27 @@ One would think that maybe Hibernate tackles this issue in a correct way. Let's 
 
 ## Hibernate HBM example
 
-The entity User remains the same as in the previous simple JDBC example. Again, we want to store our dates in UTC, but the application servers are in a different timezone. We configure Hibernate like this:
+The entity user remains the same as in the previous simple JDBC example. The difference is that now it gets structured by a class User:
+
+### Entity class
+`User.java`
+```java
+public class User {    
+    private int id;
+    private String name;
+    private java.util.Date createdAtUtc;
+
+    public User(int id, String name, java.util.Date createdAtUtc) {
+        this.id = id;
+        this.name = name;
+        this.createdAtUtc = createdAtUtc;
+    }
+
+    //setters and getters
+}
+```
+
+Again, we want to store our dates in UTC, but the application servers are in a different timezone. We configure Hibernate like this:
 
 ### HBM file
 `User.hbm.xml`

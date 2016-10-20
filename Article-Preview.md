@@ -142,7 +142,7 @@ Again, we want to store our dates in UTC, but the application servers are in a d
 ```
 
 ### Simple read date in different timezones example
-`Test 1`
+`Hibernate Read Test`
 ```java
 Configuration configuration = new Configuration().configure();
 SessionFactory factory = configuration.buildSessionFactory();
@@ -175,10 +175,11 @@ Time in ms: 1465736055000
 
 Just like in JDBC example, we can see that both numbers are different. It means that they represent different 'points' in time, even though in both cases we manually saved exactly the same date to the DB. Okay, so reading dates using Hibernate did not fix the problem after all...
 
-The surprising and potentially dangerous implications of this issue is that we would read a completely different date (a number of milliseconds since the aforementioned date 0) for every single time zone. In such case, it would be impossible to safely rely on the dates kept in the DB in a system interacting with applications in multiple locations from different time zones in the world.
+The surprising and potentially dangerous implications of this issue is that we would read a completely different date (a number of milliseconds since the aforementioned date 0) for every single time zone. In such case, it would be impossible to safely rely on the dates kept in the DB in a system interacting with applications in multiple locations from different time zones in the world. Anyway, we can see that reading UTC dates correctly from the DB is not that easy. How about saving one to the DB?
 
 ### Write a UTC0 date into a DB
-`Test 2`
+
+`Hibernate Write Test`
 ```java
 Configuration configuration = new Configuration().configure();
 SessionFactory factory = configuration.buildSessionFactory();
@@ -216,56 +217,9 @@ The actual data saved into the DB is quite different though:
 
 ![Test 2](http://i.imgur.com/23b35L9.png "Result for Test 2")
 
-As we can see, Hibernate failed to save the date time correctly (first record), while the date inserted by a plain SQL query (second record) is correct. So what happened? Since our location is in UTC+2 time zone, the local time of such a date is 11:54 UTC+2. However, when we save it to the DB using Hibernate, the DB receives the date as it is (11:54). From the point of view of DB, we just saved a 11:54 UTC0 date, which of course is not a correct result. 
+As we can see, Hibernate failed to save the date time correctly (first record), while the date inserted by a plain SQL query (second record) is correct. So what happened? Since our location is in UTC+2 time zone, the local time of such a date is 11:54 UTC+2. However, when we save it to the DB using Hibernate, thanks to JDBC the DB receives the date as it is (11:54). From the point of view of DB, we just saved a 11:54 UTC0 date, which of course is not a correct result. 
 
-In case of plain SQL, we are saving a correct 9:54 date `String` and it is exactly what is saved to the DB. This is why even though we wanted to save the same dates into the DB, we ended up with two different ones.
-
-To emphasize the importance of this issue, let's think of an application using a single DB and multiple servers in many different time zones. In such case, the dates we save into the DB would be incorrectly affected by the varying time zone shifts, ending up in an unreliable and inconsistent data.
-
-### Read a UTC0 date from a DB
-`Test 3`
-```java
-Configuration configuration = new Configuration().configure();
-SessionFactory factory = configuration.buildSessionFactory();
-Session session = factory.openSession();
-Transaction transaction = session.beginTransaction();
-
-//set up the data
-String createdAtUtcStr = "2016-04-24 9:54:23";
-String insertSql = "INSERT INTO hbm.users (id, name, created_at_utc) VALUES ('" + 3 + "', 'Montrose', '" + createdAtUtcStr + "')";
-Query insertQuery = session.createSQLQuery(insertSql);
-insertQuery.executeUpdate();
-session.flush();
-
-//read using Hibernate
-User user = (User) session.createCriteria(User.class).list().get(0);
-DateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-format.setTimeZone(TimeZone.getTimeZone("GMT"));
-System.out.println("Id:   " + user.getId());
-System.out.println("Name: " + user.getName());
-System.out.println("Date read:  " + user.getCreatedAtUtc());
-System.out.println("Date UTC0:  " + format.format(user.getCreatedAtUtc()));
-
-session.flush();
-transaction.commit();
-session.close();
-factory.close();
-```
-In this example we want to read one User entity data from the DB using Hibernate. As proven in the first example, the plain SQL query inserts the date correctly to the DB:
-
-![Test 3](http://i.imgur.com/RNS5meK.png)
-
-We would expect that the date read will be equal to 9:54 UTC0. However, the console output is following:
-```
-Id:   3
-Name: Montrose
-Date read:  2016-04-24 09:54:23.0
-Date UTC0:  2016-04-24 07:54:23
-```
-
-At first glance our result seems to be correct. We saved 9:54 UTC0 time into a DB and a result read by Hibernate is 9:54. Unfortunately, it is considered to be a local date, since JDBC simply interpreted read 9:54 as a 9:54 UTC+2 time (`Date read`). The issue becomes even more obvious once we convert this time to UTC0 (`Date UTC0`), which after printing turns out to be 7:54 UTC0.
-
-In other words, our UTC0 date ended up with a 2 hour shift even though we did not modify it at all. Again, one should consider the application case with multiple servers in different time zones using the same DB, where depending on the local time zone of the server, we read completely incorrect and inconsistent data.
+In case of plain SQL, we are saving a correct 9:54 date `String` and it is exactly what is saved to the DB. This is why even though we wanted to save the same dates into the DB, we ended up with two different ones. Again, in such case, we can easily end up with a system where the dates we saved into the DB would be incorrectly affected by the varying time zone shifts, leaving us with unreliable and inconsistent data. So, how to solve this problem?
 
 ## Our solution
 

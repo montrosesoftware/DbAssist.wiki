@@ -17,7 +17,7 @@ The SQL query is self-explanatory. The `created_at_utc` value corresponds to the
 *...the Date class is intended to reflect coordinated universal time (UTC)... .*
 
 
-Perfect! Before we try to persist such entity with an ORM such as Hibernate, let's see what happens when we simply read the data using plain old JDBC. We are testing with Microsoft SQL Server, but results are similar on PostgreSQL and SAP (Sybase) ASE:
+Perfect! Before we try to persist such entity with an ORM such as Hibernate, let's see what happens when we simply read the data using plain old JDBC. We are testing with Microsoft SQL Server, but results are similar on PostgreSQL and SAP (Sybase) ASE.
 
 ### Example using JDBC
 ##### Reading the record with UTC date using pure JDBC

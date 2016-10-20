@@ -46,6 +46,7 @@ Actual:            Thu Jan 01 00:00:00 CET 1970
 Actual as UTC0:    31 Dec 1969 23:00:00 GMT
 Actual as long:    -3600000
 ```
+
 ##### Conclusion
  
 We inserted a record with date Zero (aka Unix Epoch time, `1970-1-1...`) manually into the database. Then pulled it back out twice, each time with a client application run on JVM in a different timezone. In other words, we simulated a situation, when server with the DB stores dates as UTC, while the applications reading from that DB are located in multiple locations around the world.

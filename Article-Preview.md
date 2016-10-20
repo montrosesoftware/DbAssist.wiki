@@ -22,9 +22,9 @@ Perfect! Before we try to persist such entity with an ORM such as Hibernate, let
 
 ### Example: reading the record with UTC date using pure JDBC
 
-`ReadDateZero.java`
+`ReadDateZeroWithJDBC.java`
 ```java
-public class ReadDateZero {
+public class ReadDateZeroWithJDBC {
     public static void main(String args[]) throws ClassNotFoundException, SQLException {
         Connection conn = setupJDBCAndConnect();
 

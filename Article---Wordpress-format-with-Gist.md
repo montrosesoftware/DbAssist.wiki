@@ -19,7 +19,8 @@ The SQL query is self-explanatory. The `created_at_utc` value corresponds to the
 
 Perfect! Before we try to persist such entity with an ORM such as Hibernate, let's see what happens when we simply read the data using plain old JDBC. We are testing with Microsoft SQL Server, but results are similar on PostgreSQL and SAP (Sybase) ASE:
 
-##### Example: reading the record with UTC date using pure JDBC
+### Example using JDBC
+##### Reading the record with UTC date using pure JDBC
 
 https://gist.github.com/wmuron/d3d83a15f3d54f2f721e9a47ea8c8d55
 
@@ -63,7 +64,7 @@ The reason why we face the time zone shift is because when JDBC transfers a date
 
 One would think that maybe Hibernate tackles this issue in a correct way. Let's check it.
 
-### Hibernate HBM example
+### Example using Hibernate
 
 The entity user remains the same as in the previous simple JDBC example. The difference is that now it gets structured by a class User:
 

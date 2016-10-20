@@ -20,7 +20,7 @@ The SQL query is self-explanatory. The `created_at_utc` value corresponds to the
 Perfect! Before we try to persist such entity with an ORM such as Hibernate, let's see what happens when we simply read the data using plain old JDBC. We are testing with Microsoft SQL Server, but results are similar on PostgreSQL and SAP (Sybase) ASE.
 
 ### Example using JDBC
-##### Reading the record with UTC date using pure JDBC
+##### Reading the record with UTC date using plain JDBC
 
 https://gist.github.com/wmuron/d3d83a15f3d54f2f721e9a47ea8c8d55
 

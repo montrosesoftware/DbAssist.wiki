@@ -49,7 +49,7 @@ public class ReadDateZeroWithJDBC {
     }
 
     private static PreparedStatement createSelectStatement(Connection conn, int userId) throws SQLException {
-        String sql = "SELECT * FROM hbm.users WHERE id = ?";
+        String sql = "SELECT * FROM users WHERE id = ?";
         PreparedStatement stmt = conn.prepareStatement(sql);
         stmt.setInt(1, userId);
         return stmt;

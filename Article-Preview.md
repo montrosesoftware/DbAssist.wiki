@@ -179,7 +179,7 @@ The surprising and potentially dangerous implications of this issue is that we w
 
 ### Write a UTC0 date into a DB
 
-`Hibernate Write Test`
+`Hibernate Save Test`
 ```java
 Configuration configuration = new Configuration().configure();
 SessionFactory factory = configuration.buildSessionFactory();

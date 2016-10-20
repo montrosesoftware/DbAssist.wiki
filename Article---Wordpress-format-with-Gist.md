@@ -1,4 +1,4 @@
-#### Introduction
+### Introduction
 
 Dates and times are an area of software that seem easy until you actually work with them, especially across timezones and when databases and Java are involved. We created DbAssist to make it a little bit easier.
 
@@ -6,7 +6,7 @@ The article presents a clean and simple way to solve the well-known issue with J
 
 The project source code including all the fixes and the associated unit tests for them is stored in the repository on github: `https://github.com/montrosesoftware/DbAssist`. The provided unit tests should be treated also as an example of how to use the classes provided with `DbAssist-jpa-commons` library.
 
-#### The problem
+### The problem
 
 First, let's clarify (and prove that it exists!) the problem itself. Suppose our system has a user type. We want to save user instances to a database and read them back exactly as they were. To simplify the code example and eliminate any doubts, we inserted the example user record into the database manually using the following `SQL` query:
 
@@ -19,11 +19,11 @@ The SQL query is self-explanatory. The `created_at_utc` value corresponds to the
 
 Perfect! Before we try to persist such entity with an ORM such as Hibernate, let's see what happens when we simply read the data using plain old JDBC. We are testing with Microsoft SQL Server, but results are similar on PostgreSQL and SAP (Sybase) ASE:
 
-##### Example: reading the record with UTC date using pure JDBC
+#### Example: reading the record with UTC date using pure JDBC
 
 https://gist.github.com/wmuron/d3d83a15f3d54f2f721e9a47ea8c8d55
 
-##### Program results (the code run in different timezones)
+#### Program results (the code run in different timezones)
 
 Result of running the code in New York timezone (EST, UTC-5, set by passing `-Duser.timezone=America/New_York` to JVM)
 ```
@@ -46,7 +46,7 @@ Actual:            Thu Jan 01 00:00:00 CET 1970
 Actual as UTC0:    31 Dec 1969 23:00:00 GMT
 Actual as long:    -3600000
 ```
-##### Conclusion
+#### Conclusion
  
 We inserted a record with date Zero (aka Unix Epoch time, `1970-1-1...`) manually into the database. Then pulled it back out twice, each time with a client application run on JVM in a different timezone. In other words, we simulated a situation, when server with the DB stores dates as UTC, while the applications reading from that DB are located in multiple locations around the world.
 
@@ -56,26 +56,26 @@ Then we tried to show what is the underlying `long` number for each date, so tha
 
 So, what's going on?
 
-#### Quick explanation of the problem
+### Quick explanation of the problem
 
 The reason why we face the time zone shift is because when JDBC transfers a date from (or to) the SQL date type to the java.util.Date type, it by default treats that date as a local one (by local we mean the JVM default time zone). What is more, such a situation takes place even if the DB contains information about the date timezone. It means that whatever dates we are trying to read from/write to a DB will be misinterpreted if the local time zone is different than the timezone in which the dates are stored.
 
 One would think that maybe Hibernate tackles this issue in a correct way. Let's check it.
 
-#### Hibernate HBM example
+### Hibernate HBM example
 
 The entity user remains the same as in the previous simple JDBC example. The difference is that now it gets structured by a class User:
 
-##### Entity class
+#### Entity class
 https://gist.github.com/wmuron/eacd55e09b053de9172e85801d54381e
 Again, we want to store our dates in UTC, but the application servers are in a different timezone. We configure Hibernate like this:
 
-##### HBM file
+#### HBM file
 https://gist.github.com/wmuron/65fad8663d2278bdb278e2b7ab88dcbb
 
-##### Simple read date in different timezones example
+#### Simple read date in different timezones example
 
-https://gist.github.com/wmuron/f1dc0eae825c45014cb05c17199c03d4###file-hibernatereadtest-java
+https://gist.github.com/wmuron/f1dc0eae825c45014cb05c17199c03d4
 
 This example is pretty straightforward. We repeat what we did in JDBC example, but with Hibernate ORM. First, we write one user record into the DB (using plain SQL) and then read it using Hibernate's `createCriteria`. The output shown in the console after running the code was:
 ```
@@ -91,7 +91,7 @@ Just like in JDBC example, we can see that both numbers are different. It means 
 
 The surprising and potentially dangerous implications of this issue is that we would read a completely different date (a number of milliseconds since the aforementioned date 0) for every single time zone. In such case, it would be impossible to safely rely on the dates kept in the DB in a system interacting with applications in multiple locations from different time zones in the world. Anyway, we can see that reading UTC dates correctly from the DB is not that easy. How about saving one to the DB?
 
-##### Write a UTC0 date into a DB
+#### Write a UTC0 date into a DB
 
 https://gist.github.com/wmuron/da05f51926a85ba9c7f794afe6d81522
 
@@ -107,11 +107,11 @@ In case of plain SQL, we are saving a correct 9:54 date `String` and it is exact
 
 As we can see in previous examples, pure JDBC failed and Hibernate failed too. So, how to solve this problem?
 
-#### Our solution
+### Our solution
 
 We would like to present our approach to fix the time zone shift which we believe handles it in an elegant and universal way.
 
-##### Partial solution
+#### Partial solution
 
 In order to make sure Hibernate does not fail to read/write dates properly, we forced him to treat the date types from SQL as our custom UTC date type, which extends the suitable type from Hibernate. The fix differs a bit depending on whether we use JPA Annotations or Hibernate .hbm files, but the essence of the solution is quite straightforward: we are creating a layer between Hibernate and JVM which overrides the setters and getters of such a type so that the dates are interpreted correctly by JDBC.
 
@@ -131,7 +131,7 @@ That being said, in order to actually apply the fix in case of JPA Annotations, 
 
 In case of most versions, the fix is a bit too long to include in this short article, but the idea is similar. It involves creating a class overriding the `AbstractSingleColumnStandardBasicType<Date>` abstract class and overriding `getBinder` and `getExtractor` methods so that Hibernates treats dates as UTC. The full code for the fix is on project's github.
 
-##### Full solution
+#### Full solution
 The fixes presented in the previous section do not work in one case: when we use Hibernate with Spring `Specification` class to specify the SQL `WHERE` conditions. The problem is that when we create predicates in a standard way, Hibernate applies misinterpreted date values to build SQL query. Therefore we need to separately specify `WHERE` conditions and later assign proper date values into the query using `TypedQuery.setParameter` method. 
 
 The commented out part shows the standard way to use it. As mentioned before, the standard way would fail and add improper time shift to `utcDate`:
@@ -146,16 +146,16 @@ The code below shows how to use `ConditionsBuilder` class to achieve exactly the
 
 https://gist.github.com/wmuron/31fb61becd3db266a8c1f81b85faadc3
 
-#### Summary
+### Summary
 The article presents our approach to fix popular JDBC time shift issue and also introduces our custom conditions library, which allows us to easily apply complex conditions on the query. It handles all the necessary time zone handling between JVM and DB automatically, so there is no need to do it manually. In addition, the whole library is open source and offers much easier way to control the conditions we want to put on the query.
 
 It is worth mentioning the fact that the library has been successfully deployed and used in a project we have been developing for one of our biggest banking clients. It proved itself to be reliable and easily extensible when needed.
 
 The full code with usage examples can be found on our [github](https://github.com/montrosesoftware/DbAssist). If you just want to install the fix, follow the instructions on [wiki homepage](https://github.com/montrosesoftware/DbAssist/wiki). From the same website, you can access more examples and a tutorial for `DbAssist-jpa-commons library`.
 
-#### Supported versions
+### Supported versions
 
-##### Hibernate
+#### Hibernate
 
 The list of supported Hibernate versions and their fix counterparts is in the table below:
 
@@ -171,36 +171,36 @@ The list of supported Hibernate versions and their fix counterparts is in the ta
 | 5.2.2.Final       | `DbAssist-5.2.2`     | `DbAssist-5.2.2` |
 ```
 
-##### Spring Boot
+#### Spring Boot
 
 `1.2.2.RELEASE`
 `1.4.0.RELEASE`
 
-##### Microsoft JDBC SQL Driver
+#### Microsoft JDBC SQL Driver
 
 `4.0`
 `4.1`
 `4.2`
 
-#### Alternative approaches
+### Alternative approaches
 
 There are a couple of alternative approaches that you could use to fix the time shift issue. We will quickly introduce them below.
 
-##### Using `varchar`
+#### Using `varchar`
 
 One solution, commonly mentioned on for example StackOverflow, involves storing the dates inside the DB as `varchar`. It requires explicit conversion from `String` to `Date` and vice versa for read/write.
 
-##### Setting the default timezone
+#### Setting the default timezone
 
 Some Hibernate users propose a quick fix for these issues. Namely, they propose changing the default time zone of JVM for the entire app to UTC0. It means that the local dates are equal to UTC0 dates in JVM, so we get rid of the read/write date time shift.
 
 However, we do not consider this fix as a good programming practice. It requires meddling in the application JVM settings, which generally is not a great idea and may cause unexpected problems in the future.
 
-##### Setting up JDBC time zone
+#### Setting up JDBC time zone
 
 Some DB engines (e.g. MySQL) allow us to pass a specific time zone to a JDBC driver in order to force it to automatically perform time shift conversions.
 
-##### Annotations inside entity
+#### Annotations inside entity
 
 This approach is very similar to ours and can be achieved by creating a custom UTC date type and annotating each `Date` field in the entity classes with the following code:
 ```java
@@ -208,7 +208,7 @@ This approach is very similar to ours and can be achieved by creating a custom U
 ```
 The disadvantage of this approach is that we have to modify each entity class so that it maps all `Date` fields.
 
-##### Using `hibernate-8java` for Hibernate 5 and Java 8
+#### Using `hibernate-8java` for Hibernate 5 and Java 8
 
 If working with Hibernate 5 and Java 8, it is possible to use the `hibernate-8java` Maven dependency which provides the mapping between the standard SQL Date/Time and the supported Java 8 Date/Time classes.
 

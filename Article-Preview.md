@@ -158,24 +158,22 @@ query.executeUpdate();
 
 //read one user
 User user = (User) session.createCriteria(User.class).list().get(0);
-System.out.print(user.getCreatedAtUtc().getTime());                       //date represented in miliseconds
+System.out.print("Time in ms: " + user.getCreatedAtUtc().getTime());          //date represented in miliseconds since epoch unix time
 
 transaction.rollback();
 ```
 
-This example is pretty straightforward. All we did was to write one user record into the DB (using plain SQL) and then read it using Hibernate's `createCriteria`. The key part to understand is that the date can be equivalently expressed as a number of milliseconds since January 1, 1970 00:00:00 GMT. In order to obtain that number we are using [`getTime`](https://docs.oracle.com/javase/8/docs/api/java/util/Date.html#getTime--) method.
-
-The output shown in the console after running the code was:
+This example is pretty straightforward. We repeat what we did in JDBC example, but with Hibernate ORM. First, we write one user record into the DB (using plain SQL) and then read it using Hibernate's `createCriteria`. The output shown in the console after running the code was:
 ```
-1465754055000
+Time in ms: 1465754055000
 ```
 
-Then, we changed the time zone of our OS from CEST to EDT and run the code again. The result is quite surprising:
+Then, we changed the time zone of our OS from CEST to EDT and run the code again. Again, the result is quite surprising:
 ```
-1465736055000
+Time in ms: 1465736055000
 ```
 
-As we can see, both numbers are different. It means that they represent different 'points' in time; even though in both cases we manually saved the same date to the DB. Okay, so reading dates using Hibernate did not fix the problem after all...
+Just like in JDBC example, we can see that both numbers are different. It means that they represent different 'points' in time, even though in both cases we manually saved exactly the same date to the DB. Okay, so reading dates using Hibernate did not fix the problem after all...
 
 The surprising and potentially dangerous implications of this issue is that we would read a completely different date (a number of milliseconds since the aforementioned date 0) for every single time zone. In such case, it would be impossible to safely rely on the dates kept in the DB in a system interacting with applications in multiple locations from different time zones in the world.
 

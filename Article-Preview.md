@@ -24,20 +24,18 @@ Perfect! Before we try to persist such entity with an ORM such as Hibernate, let
 
 `ReadDateZero.java`
 ```java
-import java.sql.*;
-import java.util.Date;
-
 public class ReadDateZero {
     public static void main(String args[]) throws ClassNotFoundException, SQLException {
         Connection conn = setupJDBCAndConnect();
 
-        //Read the date 0 from the DB
+        //expected epoch unix time
+        java.util.Date dateExpected = new java.util.Date(0);
+
+        //actual created_at_utc from the user record in DB
         PreparedStatement stmtRead = createSelectStatement(conn, 1);
         ResultSet rs = stmtRead.executeQuery();
         rs.next();
-
-        java.util.Date dateExpected = new java.util.Date(0);                       //epoch unix time
-        java.util.Date dateRetrieved = new Date(rs.getTimestamp(3).getTime());     //created_at_utc from the user record
+        java.util.Date dateRetrieved = new Date(rs.getTimestamp(3).getTime());
 
         System.out.println("Dates comparison result:"
                 + "\nExpected:          " + dateExpected

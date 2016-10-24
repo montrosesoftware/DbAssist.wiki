@@ -163,7 +163,7 @@ The list of supported Hibernate versions and their fix counterparts is in the ta
 
 ```
 | Hibernate version | HBM                  | JPA              |
-| :---------------- |:--------------------:| :---------------:|
+| ----------------- |----------------------|------------------|
 | 3.3.2.GA          |  DbAssist-hbm-3.3.2  | N/A              |
 | 3.6.10.Final      |  DbAssist-hbm-3.6.10 | N/A              |
 | 4.2.21.Final      |  DbAssist-4.2.21     |  DbAssist-4.2.21 |

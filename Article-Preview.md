@@ -331,11 +331,6 @@ The list of supported Hibernate versions and their fix counterparts is in the ta
 | 5.1.1.Final       | `DbAssist-5.1.1`     | `DbAssist-5.1.1` |
 | 5.2.2.Final       | `DbAssist-5.2.2`     | `DbAssist-5.2.2` |
 
-### Spring Boot
-
-`1.2.2.RELEASE`
-`1.4.0.RELEASE`
-
 ### Microsoft JDBC SQL Driver
 
 `4.0`

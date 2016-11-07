@@ -96,7 +96,6 @@ Unfortunately, using such a fix makes the code less readable and more difficult 
 First, install the library by adding the following dependency into your .pom file:
 
 ```xml
-<!-- https://mvnrepository.com/artifact/com.montrosesoftware/DbAssist-jpa-commons -->
 <dependency>
     <groupId>com.montrosesoftware</groupId>
     <artifactId>DbAssist-jpa-commons</artifactId>

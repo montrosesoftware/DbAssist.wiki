@@ -62,7 +62,10 @@ In case of JPA Annotations with Spring Boot, the fix works instantly after addin
 `persistence.xml`
 ```xml
 ...
- <class>com.montrosesoftware.dbassist.types</class>
+<persistence-unit ...>
+    <class>com.montrosesoftware.dbassist.types</class>
+    ...
+</persistence-unit>
 ...
 ```
 

@@ -34,7 +34,7 @@ The supported Hibernate versions and their fix counterparts are in the table bel
 
 The fix is slightly different for both entity mapping methods:
 
-#### For HBM case:
+#### In HBM case:
 
 You do **not** modify the `java.util.Date` type of dates fields in your entity class. However, you need to change the way how they are mapped in the `.hbm` file of your entities. You can do it by using our custom type, `UtcDateType`:
 
@@ -55,7 +55,7 @@ public class ExampleEntity {
 }
 ```
 
-#### For JPA case:
+#### In JPA case:
 
 In case of JPA Annotations with Spring Boot, the fix works instantly after adding the correct fix dependency (the annotation `@ComponentScan` takes care of the rest). However, if you are using just plain Hibernate (with `persistence.xml` configuration file), add the following property into the configuration. It will include the necessary [metadata](https://docs.jboss.org/hibernate/entitymanager/3.5/reference/en/html/configuration.html) defined at the package level (`package-info.java`).
 

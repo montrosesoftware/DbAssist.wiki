@@ -57,7 +57,7 @@ public class ExampleEntity {
 
 #### For JPA case:
 
-In case of JPA Annotations with Spring Boot, the fix works instantly after adding the correct fix dependency. However, if you are using just plain Hibernate (with `persistence.xml` configuration file), add the following property into the configuration. It will include the necessary metadata defined at the package level (`package-info.java`).
+In case of JPA Annotations with Spring Boot, the fix works instantly after adding the correct fix dependency (Annotation `@ComponentScan` takes care of the rest). However, if you are using just plain Hibernate (with `persistence.xml` configuration file), add the following property into the configuration. It will include the necessary [metadata](https://docs.jboss.org/hibernate/entitymanager/3.5/reference/en/html/configuration.html) defined at the package level (`package-info.java`).
 
 `persistence.xml`
 ```xml

@@ -93,6 +93,17 @@ Unfortunately, using such a fix makes the code less readable and more difficult 
 
 ##### B. Using `DbAssist-jpa-commons` library to create conditions and read data from DB.
 
+First, install the library by adding the following dependency into your .pom file:
+
+```xml
+<!-- https://mvnrepository.com/artifact/com.montrosesoftware/DbAssist-jpa-commons -->
+<dependency>
+    <groupId>com.montrosesoftware</groupId>
+    <artifactId>DbAssist-jpa-commons</artifactId>
+    <version>1.1-RELEASE</version>
+</dependency>
+```
+
 The following code snippet shows how `DbAssist-jpa-commons` allows us to create complex conditions and fix date shift issue in an easy way:
 
 ```java

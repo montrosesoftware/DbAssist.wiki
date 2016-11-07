@@ -129,7 +129,7 @@ In case of JPA annotations, we use a different date type class, because we overr
 
 https://gist.github.com/wmuron/8853dc4b788689aad4cde48459e858c1
 
-That being said, in order to actually apply the fix in case of JPA Annotations, all you have to do is to add Maven dependency to the fix (see [link](https://github.com/montrosesoftware/DbAssist/wiki)).
+That being said, in order to actually apply the fix in case of JPA Annotations, all you have to do is to add Maven dependency to the fix and set your app configuration to scan specified fix package (see [link](https://github.com/montrosesoftware/DbAssist/wiki) for instructions).
 
 In case of most versions, the fix is a bit too long to include in this short article, but the idea is similar. It involves creating a class overriding the `AbstractSingleColumnStandardBasicType<Date>` abstract class and overriding `getBinder` and `getExtractor` methods so that Hibernates treats dates as UTC. The full code for the fix is on project's github.
 

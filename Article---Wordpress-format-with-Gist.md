@@ -201,7 +201,7 @@ Some DB engines (e.g. MySQL) allow us to pass a specific time zone to a JDBC dri
 
 This approach is very similar to ours and can be achieved by creating a custom UTC date type and annotating each `Date` field in the entity classes with the following code:
 ```java
-@org.hibernate.annotations.Type(CustomUtcDateType)
+@org.hibernate.annotations.Type(type="CustomUtcDateType")
 ```
 The disadvantage of this approach is that we have to modify each entity class so that it maps all `Date` fields.
 

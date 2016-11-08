@@ -57,7 +57,7 @@ public class ExampleEntity {
 
 #### In JPA case:
 
-In case of JPA Annotations with Spring Boot, just add `EnableAutoConfiguration` annotation before the application class. However, if you are using just plain Hibernate (with `persistence.xml` configuration file), add the following property into the configuration. It will include the necessary [metadata](https://docs.jboss.org/hibernate/entitymanager/3.5/reference/en/html/configuration.html) defined at the package level (e.g. `package-info.java`).
+In case of JPA Annotations with Spring Boot, just add the `@EnableAutoConfiguration` annotation before the application class. However, if you are using just plain Hibernate (with `persistence.xml` configuration file), add the following property into the configuration. It will include the necessary [metadata](https://docs.jboss.org/hibernate/entitymanager/3.5/reference/en/html/configuration.html) defined at the package level (e.g. `package-info.java`).
 
 `persistence.xml`
 ```xml
